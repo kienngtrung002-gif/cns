@@ -23,7 +23,7 @@
         <span class="brand-badge">P</span>
         <span class="brand-title">
           <strong>Digital Portfolio</strong>
-          <small>Academic Edition</small>
+          <small>Botanical Academic</small>
         </span>
       </a>
       <nav aria-label="Điều hướng chính">
@@ -32,10 +32,10 @@
           <li><a href="projects.html">Dự án (I–VI)</a></li>
           <li><a href="materials.html">Kho tư liệu</a></li>
           <li><a href="reflection.html" class="active">Tổng kết</a></li>
-          <li><a href="print-all.html">Xuất PDF</a></li>
         </ul>
       </nav>
       <div class="nav-actions">
+        <button id="botanicalToggle" class="icon-btn" type="button" title="Bật/tắt hiệu ứng hoa lá">✿ Hoa lá: Bật</button>
         <button id="themeToggle" class="icon-btn" type="button">☾ Phòng đọc tối</button>
         <button id="menuToggle" class="icon-btn menu-toggle" type="button" aria-expanded="false" aria-label="Mở menu">☰</button>
       </div>
@@ -47,7 +47,7 @@
       <span class="eyebrow">Trang Tổng kết • Chiêm nghiệm & Định hướng</span>
       <h1>Nhìn lại Hành trình <em>Xây dựng Portfolio</em></h1>
       <p>
-        Ghi nhận sự chuyển biến trong tư duy số, bài học kinh nghiệm từ những thách thức thực tiễn và lộ trình vận dụng các năng lực đã tích lũy vào tương lai học thuật, nghề nghiệp.
+        Ghi nhận sự chuyển biến trong tư duy số của mình, những bài học từ các thử thách thực tiễn và kế hoạch vận dụng kỹ năng đã tích lũy vào chặng đường học tập, nghề nghiệp phía trước.
       </p>
     </section>
 
@@ -55,27 +55,38 @@
       <div class="grid-2">
         <article class="card">
           <span class="tag">Chiêm nghiệm cá nhân</span>
-          <h3>Trải nghiệm trong quá trình thực hiện</h3>
+          <h3>Trải nghiệm của mình trong quá trình thực hiện</h3>
           <p>
-            Xây dựng Hồ sơ Học thuật Kỹ thuật số trên GitHub không chỉ là khâu tổng hợp 6 bài tập thành phần mà còn là dịp nhìn lại toàn diện kỷ luật học tập của bản thân. Việc tự tổ chức cấu trúc thư mục, thiết lập cơ chế nạp tư liệu tự động và kiểm duyệt từng minh chứng giúp tôi chuyển từ tư thế tiếp nhận công cụ sang tư thế chủ động kiến tạo hệ thống làm việc khoa học.
+            Xây dựng Hồ sơ Học thuật Kỹ thuật số trên GitHub không chỉ là khâu tổng hợp 6 bài tập thành phần mà còn là dịp để mình nhìn lại toàn diện kỷ luật học tập của bản thân. Việc tự tổ chức cấu trúc thư mục, thiết lập cơ chế nạp tư liệu tự động và kiểm duyệt từng minh chứng giúp mình chuyển từ tư thế tiếp nhận công cụ sang tư thế chủ động kiến tạo hệ thống làm việc khoa học.
           </p>
         </article>
 
         <article class="card">
           <span class="tag tag-warning">Thách thức & Bài học</span>
-          <h3>Những khó khăn đã vượt qua</h3>
-          <ul>
-            <li><strong>Chuẩn hóa hệ thống dữ liệu:</strong> Khắc phục thói quen lưu tệp phân mảnh bằng quy tắc đặt tên chuẩn hóa và cấu trúc phân cấp rõ ràng.</li>
-            <li><strong>Kiểm chứng độ xác thực thông tin AI:</strong> Đối mặt với hiện tượng AI tạo trích dẫn không có thật, từ đó hình thành kỷ luật kiểm tra ngược bằng toán tử tìm kiếm học thuật.</li>
-            <li><strong>Cân bằng thẩm mỹ & khả năng đọc:</strong> Tối ưu hóa kiểu chữ, tương phản màu sắc cho cả màn hình di động lẫn bản in hồ sơ PDF khổ A4.</li>
+          <h3>Những khó khăn mình đã vượt qua</h3>
+          <ul class="botanical-list">
+            <li><strong>Chuẩn hóa hệ thống dữ liệu:</strong> Mình khắc phục thói quen lưu tệp phân mảnh bằng quy tắc đặt tên chuẩn hóa và cấu trúc phân cấp rõ ràng.</li>
+            <li><strong>Kiểm chứng độ xác thực thông tin AI:</strong> Khi gặp tình huống AI tạo trích dẫn không có thật, mình hình thành thói quen kiểm tra ngược bằng toán tử tìm kiếm học thuật.</li>
+            <li><strong>Cân bằng thẩm mỹ & khả năng đọc:</strong> Tối ưu kiểu chữ, độ tương phản và trình đọc tài liệu mã nguồn mở để trải nghiệm mượt mà trên cả máy tính lẫn điện thoại.</li>
           </ul>
         </article>
       </div>
     </section>
 
+    <div class="botanical-divider" aria-hidden="true">
+      <svg viewBox="0 0 80 24" width="68" height="20" fill="none" stroke="currentColor" stroke-width="1.3" stroke-linecap="round">
+        <path d="M4 12 C18 12, 26 12, 40 12 C54 12, 62 12, 76 12" opacity="0.45"/>
+        <path d="M40 12 C34 5, 25 4, 20 8 C25 11, 33 13, 40 12 Z" fill="currentColor" fill-opacity="0.22"/>
+        <path d="M40 12 C46 5, 55 4, 60 8 C55 11, 47 13, 40 12 Z" fill="currentColor" fill-opacity="0.22"/>
+        <path d="M40 12 C36 17, 29 19, 25 16 C30 14, 35 12, 40 12 Z" fill="currentColor" fill-opacity="0.16"/>
+        <path d="M40 12 C44 17, 51 19, 55 16 C50 14, 45 12, 40 12 Z" fill="currentColor" fill-opacity="0.16"/>
+        <circle cx="40" cy="12" r="2.2" fill="currentColor"/>
+      </svg>
+    </div>
+
     <section class="section">
       <div class="section-header">
-        <h2 class="section-title">Đối chiếu Sự trưởng thành Năng lực Số</h2>
+        <h2 class="section-title">Đối chiếu Sự trưởng thành Năng lực Số của mình</h2>
         <span class="section-kicker">Trước & Sau học phần</span>
       </div>
       <div class="table-wrap">
@@ -84,13 +95,13 @@
             <tr>
               <th>Nhóm năng lực</th>
               <th>Trước khi tham gia học phần</th>
-              <th>Sau khi hoàn thiện Portfolio</th>
+              <th>Sau khi mình hoàn thiện Portfolio</th>
             </tr>
           </thead>
           <tbody>
             <tr>
               <td><strong>Tổ chức tệp & dữ liệu</strong></td>
-              <td>Lưu trữ rải rác trên máy tính, khó truy vết phiên bản bài làm.</td>
+              <td>Mình lưu trữ rải rác trên máy tính, khó truy vết phiên bản bài làm.</td>
               <td>Áp dụng cấu trúc thư mục khoa học, đặt tên chuẩn hóa và quản trị phiên bản bằng GitHub.</td>
             </tr>
             <tr>
@@ -100,7 +111,7 @@
             </tr>
             <tr>
               <td><strong>Làm việc với AI tạo sinh</strong></td>
-              <td>Viết câu lệnh ngắn, phụ thuộc câu trả lời đầu tiên của hệ thống.</td>
+              <td>Viết câu lệnh ngắn, dễ phụ thuộc câu trả lời đầu tiên của hệ thống.</td>
               <td>Làm chủ kỹ thuật Prompt Engineering, hiểu bản chất xác suất của LLM và tuân thủ đạo đức AI.</td>
             </tr>
             <tr>
@@ -116,27 +127,33 @@
     <section class="section">
       <div class="card">
         <span class="tag tag-accent">Lộ trình ứng dụng tương lai</span>
-        <h3>Kế hoạch vận dụng kỹ năng số trong học tập & nghề nghiệp</h3>
+        <h3>Kế hoạch của mình trong học tập & nghề nghiệp</h3>
         <ol>
-          <li><strong>Trong nghiên cứu & học phần chuyên ngành:</strong> Duy trì hệ thống lưu trữ học kỳ nhất quán, kết hợp tìm kiếm nâng cao và đánh giá CRAAP cho mọi bài tiểu luận, khóa luận.</li>
+          <li><strong>Trong nghiên cứu & học phần chuyên ngành:</strong> Mình tiếp tục duy trì hệ thống lưu trữ học kỳ nhất quán, kết hợp tìm kiếm nâng cao và đánh giá CRAAP cho mọi bài tiểu luận, khóa luận.</li>
           <li><strong>Trong dự án nhóm & hoạt động học thuật:</strong> Chuẩn hóa không gian cộng tác trực tuyến nhằm minh bạch hóa phân công và nâng cao chất lượng phản biện chéo.</li>
-          <li><strong>Trong định hướng nghề nghiệp:</strong> Tiếp tục mở rộng Portfolio này thành hồ sơ học thuật – năng lực số lâu dài khi ứng tuyển học bổng, thực tập và việc làm.</li>
+          <li><strong>Trong định hướng nghề nghiệp:</strong> Tiếp tục mở rộng Portfolio này thành hồ sơ học thuật – năng lực số lâu dài khi mình ứng tuyển học bổng, thực tập và việc làm.</li>
         </ol>
         <div class="callout" style="margin-bottom:0;">
-          <strong>Cam kết Liêm chính học thuật:</strong> Toàn bộ nội dung, phân tích và minh chứng trong Portfolio này được thực hiện trung thực, trích dẫn rõ nguồn tài liệu tham khảo và minh bạch vai trò hỗ trợ của Trí tuệ nhân tạo.
+          <strong>Cam kết Liêm chính học thuật:</strong> Toàn bộ nội dung, phân tích và minh chứng trong Portfolio này được mình thực hiện trung thực, trích dẫn rõ nguồn tài liệu tham khảo và minh bạch vai trò hỗ trợ của Trí tuệ nhân tạo.
         </div>
       </div>
     </section>
+
+    <div class="botanical-divider" aria-hidden="true">
+      <svg viewBox="0 0 80 24" width="68" height="20" fill="none" stroke="currentColor" stroke-width="1.3" stroke-linecap="round">
+        <path d="M4 12 C18 12, 26 12, 40 12 C54 12, 62 12, 76 12" opacity="0.45"/>
+        <path d="M40 12 C34 5, 25 4, 20 8 C25 11, 33 13, 40 12 Z" fill="currentColor" fill-opacity="0.22"/>
+        <path d="M40 12 C46 5, 55 4, 60 8 C55 11, 47 13, 40 12 Z" fill="currentColor" fill-opacity="0.22"/>
+        <path d="M40 12 C36 17, 29 19, 25 16 C30 14, 35 12, 40 12 Z" fill="currentColor" fill-opacity="0.16"/>
+        <path d="M40 12 C44 17, 51 19, 55 16 C50 14, 45 12, 40 12 Z" fill="currentColor" fill-opacity="0.16"/>
+        <circle cx="40" cy="12" r="2.2" fill="currentColor"/>
+      </svg>
+    </div>
   </main>
 
-  <footer class="footer">
-    <div class="container footer-inner">
-      <div>© 2026 Hồ sơ Học thuật Kỹ thuật số — <em>Nhập môn Công nghệ số và Ứng dụng Trí tuệ nhân tạo</em>.</div>
-      <div>Xuất bản trên GitHub Pages • Tuân thủ chuẩn mực Liêm chính học thuật</div>
-    </div>
-  </footer>
   <button id="backToTop" class="back-to-top" type="button" aria-label="Về đầu trang">↑</button>
   <script src="js/config.js"></script>
+  <script src="js/doc-viewer.js"></script>
   <script src="js/main.js"></script>
 </body>
 </html>

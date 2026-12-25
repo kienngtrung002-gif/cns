@@ -23,7 +23,7 @@
         <span class="brand-badge">P</span>
         <span class="brand-title">
           <strong>Digital Portfolio</strong>
-          <small>Academic Edition</small>
+          <small>Botanical Academic</small>
         </span>
       </a>
       <nav aria-label="Điều hướng chính">
@@ -32,10 +32,10 @@
           <li><a href="projects.html">Dự án (I–VI)</a></li>
           <li><a href="materials.html" class="active">Kho tư liệu</a></li>
           <li><a href="reflection.html">Tổng kết</a></li>
-          <li><a href="print-all.html">Xuất PDF</a></li>
         </ul>
       </nav>
       <div class="nav-actions">
+        <button id="botanicalToggle" class="icon-btn" type="button" title="Bật/tắt hiệu ứng hoa lá">✿ Hoa lá: Bật</button>
         <button id="themeToggle" class="icon-btn" type="button">☾ Phòng đọc tối</button>
         <button id="menuToggle" class="icon-btn menu-toggle" type="button" aria-expanded="false" aria-label="Mở menu">☰</button>
       </div>
@@ -47,12 +47,31 @@
       <span class="eyebrow">Thư viện Lưu trữ • Tự động nạp từ tai-lieu-hoc-tap/</span>
       <h1>Kho Tư liệu <em>Học tập & Minh chứng</em></h1>
       <p>
-        Danh mục toàn bộ đề cương, hình ảnh minh họa, bảng thẩm định nguồn tin, sản phẩm sáng tạo và bản lưu PDF được tổ chức khoa học và đồng bộ tự động từ kho mã nguồn GitHub.
+        Danh mục toàn bộ đề cương, hình ảnh minh họa, bảng thẩm định nguồn tin và sản phẩm sáng tạo của mình — được đồng bộ tự động từ GitHub và đọc trực tiếp bằng bộ trình xem mã nguồn mở 100%.
       </p>
     </section>
 
+    <section class="reader-capabilities" aria-label="Trình đọc tài liệu mã nguồn mở">
+      <div>
+        <strong style="font-size:0.95rem;">Trình đọc mã nguồn mở 100% (xử lý trực tiếp trên trình duyệt, không qua máy chủ độc quyền):</strong>
+        <div class="reader-caps-list">
+          <span class="file-count">PDF (PDF.js)</span>
+          <span class="file-count">Word (Mammoth.js)</span>
+          <span class="file-count">Slide PPTX (JSZip)</span>
+          <span class="file-count">Excel/CSV/ODS (SheetJS)</span>
+          <span class="file-count">Markdown (Marked.js)</span>
+          <span class="file-count">Mã nguồn (Highlight.js)</span>
+          <span class="file-count">ZIP • Ảnh • Video • Audio</span>
+        </div>
+      </div>
+      <label class="btn btn-outline local-upload-btn" style="padding:0.55rem 1rem;font-size:0.86rem;">
+        Mở đọc thử tệp từ máy tính
+        <input id="localDocInput" type="file" accept=".pdf,.docx,.pptx,.xlsx,.xls,.csv,.ods,.md,.txt,.json,.js,.css,.html,.py,.zip,.png,.jpg,.jpeg,.webp,.gif,.svg,.mp4,.webm,.mp3,.wav,.m4a">
+      </label>
+    </section>
+
     <div class="toolbar">
-      <input id="materialsSearch" class="search-input" type="search" placeholder="Tra cứu theo tên tệp (VD: rubric, bai2, prompt, pdf)...">
+      <input id="materialsSearch" class="search-input" type="search" placeholder="Tra cứu theo tên tệp (VD: rubric, bai2, prompt, pdf, pptx)...">
       <select id="materialsFolderFilter" class="select-input" aria-label="Lọc theo danh mục">
         <option value="ALL">Tất cả danh mục</option>
       </select>
@@ -63,16 +82,22 @@
     <div id="materialsLibraryContainer">
       <div class="card">Đang nạp danh sách tư liệu...</div>
     </div>
+
+    <div class="botanical-divider" aria-hidden="true">
+      <svg viewBox="0 0 80 24" width="68" height="20" fill="none" stroke="currentColor" stroke-width="1.3" stroke-linecap="round">
+        <path d="M4 12 C18 12, 26 12, 40 12 C54 12, 62 12, 76 12" opacity="0.45"/>
+        <path d="M40 12 C34 5, 25 4, 20 8 C25 11, 33 13, 40 12 Z" fill="currentColor" fill-opacity="0.22"/>
+        <path d="M40 12 C46 5, 55 4, 60 8 C55 11, 47 13, 40 12 Z" fill="currentColor" fill-opacity="0.22"/>
+        <path d="M40 12 C36 17, 29 19, 25 16 C30 14, 35 12, 40 12 Z" fill="currentColor" fill-opacity="0.16"/>
+        <path d="M40 12 C44 17, 51 19, 55 16 C50 14, 45 12, 40 12 Z" fill="currentColor" fill-opacity="0.16"/>
+        <circle cx="40" cy="12" r="2.2" fill="currentColor"/>
+      </svg>
+    </div>
   </main>
 
-  <footer class="footer">
-    <div class="container footer-inner">
-      <div>© 2026 Hồ sơ Học thuật Kỹ thuật số — <em>Nhập môn Công nghệ số và Ứng dụng Trí tuệ nhân tạo</em>.</div>
-      <div>Xuất bản trên GitHub Pages • Tuân thủ chuẩn mực Liêm chính học thuật</div>
-    </div>
-  </footer>
   <button id="backToTop" class="back-to-top" type="button" aria-label="Về đầu trang">↑</button>
   <script src="js/config.js"></script>
+  <script src="js/doc-viewer.js"></script>
   <script src="js/main.js"></script>
   <script src="js/materials-loader.js"></script>
 </body>

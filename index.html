@@ -23,7 +23,7 @@
         <span class="brand-badge">P</span>
         <span class="brand-title">
           <strong>Digital Portfolio</strong>
-          <small>Academic Edition</small>
+          <small>Botanical Academic</small>
         </span>
       </a>
       <nav aria-label="Điều hướng chính">
@@ -32,10 +32,10 @@
           <li><a href="projects.html">Dự án (I–VI)</a></li>
           <li><a href="materials.html">Kho tư liệu</a></li>
           <li><a href="reflection.html">Tổng kết</a></li>
-          <li><a href="print-all.html">Xuất PDF</a></li>
         </ul>
       </nav>
       <div class="nav-actions">
+        <button id="botanicalToggle" class="icon-btn" type="button" title="Bật/tắt hiệu ứng hoa lá">✿ Hoa lá: Bật</button>
         <button id="themeToggle" class="icon-btn" type="button">☾ Phòng đọc tối</button>
         <button id="menuToggle" class="icon-btn menu-toggle" type="button" aria-expanded="false" aria-label="Mở menu">☰</button>
       </div>
@@ -44,30 +44,45 @@
 
   <main>
     <section class="hero">
+      <svg class="botanical-sprig hero-top-right" viewBox="0 0 220 220" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" aria-hidden="true">
+        <path d="M210 12 C162 42, 128 84, 96 146"/>
+        <path d="M174 36 C152 24, 134 28, 126 44 C144 48, 162 46, 174 36 Z" fill="currentColor" fill-opacity="0.18"/>
+        <path d="M150 64 C172 68, 186 82, 182 98 C164 94, 152 80, 150 64 Z" fill="currentColor" fill-opacity="0.18"/>
+        <path d="M132 88 C108 78, 92 84, 86 102 C106 106, 120 100, 132 88 Z" fill="currentColor" fill-opacity="0.15"/>
+        <path d="M114 116 C136 122, 148 136, 142 152 C124 146, 114 132, 114 116 Z" fill="currentColor" fill-opacity="0.15"/>
+        <circle cx="192" cy="24" r="4" fill="currentColor" fill-opacity="0.35"/>
+        <circle cx="110" cy="64" r="3" fill="currentColor" fill-opacity="0.3"/>
+      </svg>
+      <svg class="botanical-sprig hero-bottom-left" viewBox="0 0 200 200" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" aria-hidden="true">
+        <path d="M12 188 C52 152, 86 122, 124 72"/>
+        <path d="M46 156 C38 132, 46 116, 62 114 C64 132, 58 146, 46 156 Z" fill="currentColor" fill-opacity="0.18"/>
+        <path d="M74 130 C96 132, 110 144, 108 160 C90 156, 78 144, 74 130 Z" fill="currentColor" fill-opacity="0.18"/>
+        <path d="M98 102 C92 80, 100 66, 116 64 C118 82, 110 94, 98 102 Z" fill="currentColor" fill-opacity="0.15"/>
+      </svg>
+
       <div class="container hero-grid">
         <div>
           <span class="eyebrow">Dự án Cá nhân • Digital Portfolio</span>
           <h1>Hồ sơ Học thuật <em>Công nghệ số & Trí tuệ nhân tạo</em></h1>
           <p class="hero-lead drop-cap">
-            Tổng hợp có hệ thống quá trình học tập, tư duy tổ chức dữ liệu khoa học, năng lực khai thác và kiểm chứng thông tin học thuật, kỹ thuật Prompt Engineering, hợp tác trực tuyến và thực hành đạo đức AI có trách nhiệm.
+            Chào bạn, đây là góc lưu trữ hành trình học tập của mình: từ tư duy tổ chức dữ liệu khoa học, kỹ năng tìm kiếm và kiểm chứng nguồn tin học thuật, nghệ thuật viết Prompt hiệu quả, hợp tác nhóm trực tuyến cho đến thực hành đạo đức AI có trách nhiệm.
           </p>
           <div class="hero-cta">
-            <a class="btn btn-primary" href="projects.html">Đọc 6 Chuyên đề Dự án →</a>
-            <a class="btn btn-outline" href="materials.html">Tra cứu Kho tư liệu</a>
-            <a class="btn btn-outline" href="print-all.html">Bản in lưu trữ PDF</a>
+            <a class="btn btn-primary" href="projects.html">Khám phá 6 Chuyên đề Dự án →</a>
+            <a class="btn btn-outline" href="materials.html">Mở Kho tư liệu của mình</a>
           </div>
         </div>
 
         <aside class="profile-card">
-          <div class="dossier-label">Hồ sơ Tác giả</div>
-          <img class="avatar" src="assets/images/avatar-default.svg" alt="Chân dung sinh viên">
-          <h2 class="profile-name">Nguyễn Trung Kiên</h2>
-          <p class="profile-role">A1/70</p>
+          <div class="dossier-label">✿ Hồ sơ Tác giả</div>
+          <img class="avatar" src="assets/images/avatar-default.svg" alt="Ảnh chân dung của mình">
+          <h2 class="profile-name">Nguyễn Văn A</h2>
+          <p class="profile-role">Sinh viên ngành [Điền ngành học của mình]</p>
           <ul class="profile-meta">
-            <li><span>Mã số SV</span><strong>25061246</strong></li>
-            <li><span>Đơn vị</span><strong>Trường Đại học Luật</strong></li>
-            <li><span>Quan tâm</span><strong>Pháp luật về trí tuệ nhân tạo, môi trường và phát triển</strong></li>
-            <li><span>Thư điện tử</span><strong><a href="mailto:25061246@vnu.edu.vn">25061246@vnu.edu.vn</a></strong></li>
+            <li><span>Mã số SV</span><strong>[SV2026xxxx]</strong></li>
+            <li><span>Đơn vị</span><strong>[Tên Trường / Khoa]</strong></li>
+            <li><span>Quan tâm</span><strong>Công nghệ, Nghiên cứu, AI</strong></li>
+            <li><span>Thư điện tử</span><strong><a href="mailto:email@example.edu.vn">email@example.edu.vn</a></strong></li>
           </ul>
         </aside>
       </div>
@@ -79,29 +94,41 @@
           <span class="tag">Định hướng học thuật</span>
           <h3>Mục tiêu học tập & Phát triển bản thân</h3>
           <p>
-            Thông qua học phần <strong>Nhập môn Công nghệ số và Ứng dụng Trí tuệ nhân tạo</strong>, em tập trung hình thành phương pháp làm việc kỷ luật trong không gian số: quản trị tài nguyên dữ liệu bền vững, đánh giá nguồn tri thức theo chuẩn mực khoa học và phối hợp nhóm minh bạch.
+            Thông qua học phần <strong>Nhập môn Công nghệ số và Ứng dụng Trí tuệ nhân tạo</strong>, mình tập trung rèn luyện phương pháp làm việc kỷ luật trong không gian số: quản trị tài nguyên dữ liệu bền vững, đánh giá nguồn tri thức theo chuẩn mực khoa học và phối hợp nhóm minh bạch.
           </p>
           <p>
-            Về dài hạn, em hướng tới việc kết hợp nền tảng chuyên ngành với công cụ AI tạo sinh như một trợ lý phản biện — luôn đặt tư duy độc lập và liêm chính học thuật làm trọng tâm.
+            Về dài hạn, mình hướng tới việc kết hợp kiến thức chuyên ngành cùng các công cụ AI tạo sinh như một người bạn đồng hành phản biện — luôn đặt tư duy độc lập và liêm chính học thuật lên hàng đầu.
           </p>
         </article>
 
         <article class="card">
           <span class="tag tag-accent">Tuyên ngôn dự án</span>
-          <h3>Mục tiêu xây dựng Portfolio Kỹ thuật số</h3>
-          <ul>
-            <li><strong>Hệ thống hóa tri thức:</strong> Biên tập và trình bày trọn vẹn 6 nhiệm vụ từ Bài 1 đến Bài 6 kèm phân tích quy trình thực hiện.</li>
-            <li><strong>Hồ sơ năng lực lâu dài:</strong> Lưu giữ các sản phẩm số tiêu biểu phục vụ học tập, nghiên cứu khoa học và định hướng nghề nghiệp.</li>
+          <h3>Lý do mình xây dựng Portfolio Kỹ thuật số</h3>
+          <ul class="botanical-list">
+            <li><strong>Hệ thống hóa tri thức:</strong> Biên tập và trình bày trọn vẹn 6 nhiệm vụ từ Bài 1 đến Bài 6 kèm những phân tích rút ra trong quá trình mình tự thực hiện.</li>
+            <li><strong>Lưu trữ mở & tự động hóa:</strong> Kết nối trực tiếp với thư mục <code>tai-lieu-hoc-tap/</code> trên GitHub kèm trình đọc tài liệu mã nguồn mở ngay trên trình duyệt.</li>
+            <li><strong>Hồ sơ năng lực lâu dài:</strong> Gìn giữ các sản phẩm số tiêu biểu của mình cho những học kỳ tiếp theo, hoạt động nghiên cứu và cơ hội nghề nghiệp sau này.</li>
           </ul>
         </article>
       </div>
     </section>
 
+    <div class="botanical-divider" aria-hidden="true">
+      <svg viewBox="0 0 80 24" width="68" height="20" fill="none" stroke="currentColor" stroke-width="1.3" stroke-linecap="round">
+        <path d="M4 12 C18 12, 26 12, 40 12 C54 12, 62 12, 76 12" opacity="0.45"/>
+        <path d="M40 12 C34 5, 25 4, 20 8 C25 11, 33 13, 40 12 Z" fill="currentColor" fill-opacity="0.22"/>
+        <path d="M40 12 C46 5, 55 4, 60 8 C55 11, 47 13, 40 12 Z" fill="currentColor" fill-opacity="0.22"/>
+        <path d="M40 12 C36 17, 29 19, 25 16 C30 14, 35 12, 40 12 Z" fill="currentColor" fill-opacity="0.16"/>
+        <path d="M40 12 C44 17, 51 19, 55 16 C50 14, 45 12, 40 12 Z" fill="currentColor" fill-opacity="0.16"/>
+        <circle cx="40" cy="12" r="2.2" fill="currentColor"/>
+      </svg>
+    </div>
+
     <section class="section">
       <div class="container">
         <div class="section-header">
           <h2 class="section-title">Mục lục Sáu Chuyên đề Dự án</h2>
-          <span class="section-kicker">Nhiệm vụ I — VI</span>
+          <span class="section-kicker">Nhiệm vụ I — VI • Theo chuẩn Rubric</span>
         </div>
 
         <div class="grid-3">
@@ -109,7 +136,7 @@
             <div class="roman-num">I.</div>
             <span class="tag">Bài 1 • Mục 1.4</span>
             <h3>Quản lý tệp & thư mục</h3>
-            <p class="section-subtitle" style="margin:0;">Cấu trúc cây thư mục khoa học, quy tắc đặt tên chuẩn hóa và tư duy lưu trữ dữ liệu.</p>
+            <p class="section-subtitle" style="margin:0;">Cấu trúc cây thư mục khoa học, quy tắc đặt tên chuẩn hóa và tư duy lưu trữ dữ liệu của mình.</p>
           </a>
           <a class="card card-link" href="projects.html#nhiem-vu-2">
             <div class="roman-num">II.</div>
@@ -133,7 +160,7 @@
             <div class="roman-num">V.</div>
             <span class="tag">Bài 5 • Mục 5.4</span>
             <h3>Sáng tạo nội dung với AI</h3>
-            <p class="section-subtitle" style="margin:0;">Sản phẩm nội dung số đa phương tiện hoàn thiện, kết hợp AI tạo sinh và biên tập cá nhân.</p>
+            <p class="section-subtitle" style="margin:0;">Sản phẩm nội dung số đa phương tiện hoàn thiện, kết hợp AI tạo sinh và dấu ấn biên tập của mình.</p>
           </a>
           <a class="card card-link" href="projects.html#nhiem-vu-6">
             <div class="roman-num">VI.</div>
@@ -144,15 +171,22 @@
         </div>
       </div>
     </section>
+
+    <div class="botanical-divider" aria-hidden="true">
+      <svg viewBox="0 0 80 24" width="68" height="20" fill="none" stroke="currentColor" stroke-width="1.3" stroke-linecap="round">
+        <path d="M4 12 C18 12, 26 12, 40 12 C54 12, 62 12, 76 12" opacity="0.45"/>
+        <path d="M40 12 C34 5, 25 4, 20 8 C25 11, 33 13, 40 12 Z" fill="currentColor" fill-opacity="0.22"/>
+        <path d="M40 12 C46 5, 55 4, 60 8 C55 11, 47 13, 40 12 Z" fill="currentColor" fill-opacity="0.22"/>
+        <path d="M40 12 C36 17, 29 19, 25 16 C30 14, 35 12, 40 12 Z" fill="currentColor" fill-opacity="0.16"/>
+        <path d="M40 12 C44 17, 51 19, 55 16 C50 14, 45 12, 40 12 Z" fill="currentColor" fill-opacity="0.16"/>
+        <circle cx="40" cy="12" r="2.2" fill="currentColor"/>
+      </svg>
+    </div>
   </main>
 
-  <footer class="footer">
-    <div class="container footer-inner">
-      <div>2026 Hồ sơ Kỹ thuật số — <em>Nhập môn Công nghệ số và Ứng dụng Trí tuệ nhân tạo</em>.</div>
-    </div>
-  </footer>
   <button id="backToTop" class="back-to-top" type="button" aria-label="Về đầu trang">↑</button>
   <script src="js/config.js"></script>
+  <script src="js/doc-viewer.js"></script>
   <script src="js/main.js"></script>
 </body>
 </html>
