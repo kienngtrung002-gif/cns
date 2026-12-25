@@ -1,5 +1,5 @@
 {
-  "generated_at": "2026-12-25T13:07:34Z",
+  "generated_at": "2026-12-25T13:48:36Z",
   "root": "tai-lieu-hoc-tap",
   "folders": [
     {
@@ -10,6 +10,11 @@
           "name": "Huong-dan-them-tai-lieu.txt",
           "path": "tai-lieu-hoc-tap/00_Tong-quan-mon-hoc/Huong-dan-them-tai-lieu.txt",
           "size": 600
+        },
+        {
+          "name": "Huong-dan-trinh-doc-tai-lieu.md",
+          "path": "tai-lieu-hoc-tap/00_Tong-quan-mon-hoc/Huong-dan-trinh-doc-tai-lieu.md",
+          "size": 2225
         }
       ]
     },
