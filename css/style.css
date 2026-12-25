@@ -1157,3 +1157,260 @@ tr:last-child td {
     color: #1b4332 !important;
   }
 }
+
+/* ==========================================================================
+   HOA LÁ CÀNH THỰC VẬT HỌC (BOTANICAL EDITORIAL ORNAMENTS) & PPTX VIEWER
+   ========================================================================== */
+:root {
+  --botanical-green: #2d6a4f;
+  --botanical-sage: #749c75;
+  --botanical-gold: #b08968;
+  --botanical-rose: #b56576;
+}
+
+[data-theme="dark"] {
+  --botanical-green: #74c69d;
+  --botanical-sage: #95d5b2;
+  --botanical-gold: #ddb892;
+  --botanical-rose: #e5989b;
+}
+
+main {
+  padding-bottom: 4.5rem;
+  position: relative;
+  z-index: 1;
+}
+
+.botanical-layer {
+  position: fixed;
+  inset: 0;
+  pointer-events: none;
+  overflow: hidden;
+  z-index: 0;
+  opacity: 0.48;
+  transition: opacity 0.35s ease;
+}
+
+[data-botanical="off"] .botanical-layer,
+[data-botanical="off"] .botanical-sprig {
+  display: none;
+}
+
+.botanical-mote {
+  position: absolute;
+  top: -36px;
+  display: inline-block;
+  animation-name: leafDriftFall;
+  animation-timing-function: ease-in-out;
+  animation-iteration-count: infinite;
+  will-change: transform, opacity;
+}
+
+@keyframes leafDriftFall {
+  0% {
+    transform: translate3d(0, -5vh, 0) rotate(0deg);
+    opacity: 0;
+  }
+  12% {
+    opacity: 0.8;
+  }
+  50% {
+    transform: translate3d(var(--drift, 28px), 52vh, 0) rotate(145deg);
+    opacity: 0.7;
+  }
+  88% {
+    opacity: 0.5;
+  }
+  100% {
+    transform: translate3d(calc(var(--drift, 28px) * -0.5), 108vh, 0) rotate(310deg);
+    opacity: 0;
+  }
+}
+
+.hero {
+  position: relative;
+  overflow: hidden;
+}
+
+.botanical-sprig {
+  position: absolute;
+  pointer-events: none;
+  color: var(--botanical-green);
+  opacity: 0.14;
+  z-index: 0;
+}
+
+.botanical-sprig.hero-top-right {
+  top: -10px;
+  right: -12px;
+  width: 240px;
+  height: 240px;
+}
+
+.botanical-sprig.hero-bottom-left {
+  bottom: -24px;
+  left: -18px;
+  width: 190px;
+  height: 190px;
+  color: var(--botanical-gold);
+  opacity: 0.15;
+}
+
+.hero .container {
+  position: relative;
+  z-index: 1;
+}
+
+.profile-card {
+  position: relative;
+  overflow: hidden;
+}
+
+.profile-card::after {
+  content: "❦";
+  position: absolute;
+  bottom: 0.45rem;
+  right: 0.75rem;
+  font-size: 1.35rem;
+  color: var(--botanical-gold);
+  opacity: 0.35;
+  pointer-events: none;
+}
+
+.botanical-divider {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.9rem;
+  margin: 2.25rem auto 0.5rem;
+  max-width: 340px;
+  color: var(--botanical-green);
+  opacity: 0.72;
+}
+
+.botanical-divider::before,
+.botanical-divider::after {
+  content: "";
+  flex: 1;
+  height: 1px;
+  background: linear-gradient(90deg, transparent, var(--border-strong), transparent);
+  opacity: 0.45;
+}
+
+.botanical-divider svg {
+  flex-shrink: 0;
+}
+
+.botanical-list {
+  list-style: none;
+  padding-left: 0;
+}
+
+.botanical-list li {
+  position: relative;
+  padding-left: 1.45rem;
+  margin-bottom: 0.55rem;
+}
+
+.botanical-list li::before {
+  content: "❧";
+  position: absolute;
+  left: 0;
+  top: 0.02rem;
+  color: var(--botanical-green);
+  font-size: 0.92rem;
+  opacity: 0.85;
+}
+
+.reveal-item {
+  opacity: 0;
+  transform: translateY(14px);
+  transition: opacity 0.55s ease, transform 0.55s ease;
+}
+
+.reveal-item.is-visible {
+  opacity: 1;
+  transform: translateY(0);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .reveal-item {
+    opacity: 1;
+    transform: none;
+    transition: none;
+  }
+  .botanical-layer {
+    display: none;
+  }
+}
+
+.pptx-stack {
+  width: min(860px, 100%);
+  display: flex;
+  flex-direction: column;
+  gap: 1.25rem;
+}
+
+.pptx-slide-card {
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-top: 4px solid var(--primary);
+  padding: 1.8rem 2rem;
+  box-shadow: var(--shadow-md);
+}
+
+.pptx-slide-meta {
+  font-size: 0.75rem;
+  text-transform: uppercase;
+  letter-spacing: 0.1em;
+  color: var(--text-muted);
+  margin-bottom: 0.5rem;
+}
+
+.pptx-slide-title {
+  margin: 0 0 1rem;
+  font-family: var(--font-display);
+  font-size: 1.5rem;
+  color: var(--primary);
+}
+
+.pptx-points {
+  margin: 0 0 1rem;
+  padding-left: 1.25rem;
+  font-family: var(--font-serif);
+  line-height: 1.75;
+}
+
+.pptx-points li {
+  margin-bottom: 0.4rem;
+}
+
+.pptx-images {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+  gap: 0.85rem;
+  margin-top: 1rem;
+}
+
+.pptx-images img {
+  max-height: 300px;
+  object-fit: contain;
+  margin: 0 auto;
+  border: 1px solid var(--border);
+  background: var(--bg);
+  padding: 0.35rem;
+}
+
+.pptx-notes {
+  margin-top: 1.15rem;
+  padding-top: 0.85rem;
+  border-top: 1px dashed var(--border);
+  font-size: 0.88rem;
+  color: var(--text-muted);
+  font-style: italic;
+}
+
+[data-theme="dark"] .hljs {
+  background: var(--surface) !important;
+  color: var(--text) !important;
+}
