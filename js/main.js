@@ -170,6 +170,7 @@
     const closeModal = () => {
       modal.classList.remove("open");
       dialog.classList.remove("fullscreen");
+      dialog.classList.remove("document-reader");
       fsBtn.textContent = "⛶ Toàn màn hình";
       document.getElementById("previewModalBody").innerHTML = "";
       document.body.style.overflow = "";
@@ -193,6 +194,7 @@
   window.openPreviewModal = function (title, url, type, extra) {
     ensurePreviewModal();
     const modal = document.getElementById("previewModal");
+    const dialog = document.getElementById("previewModalDialog");
     const titleEl = document.getElementById("previewModalTitle");
     const bodyEl = document.getElementById("previewModalBody");
     const openNew = document.getElementById("previewOpenNew");
@@ -204,6 +206,7 @@
     downloadBtn.setAttribute("download", title);
 
     bodyEl.innerHTML = "";
+    dialog.classList.add("document-reader");
     modal.classList.add("open");
     document.body.style.overflow = "hidden";
 
