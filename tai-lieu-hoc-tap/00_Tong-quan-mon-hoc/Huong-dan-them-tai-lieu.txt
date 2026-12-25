@@ -1,0 +1,8 @@
+HUONG DAN THEM TU LIEU VAO PORTFOLIO EDITORIAL HOC THUAT
+========================================================
+1. Tai anh chup man hinh, PDF, DOCX, PPTX vao dung thu muc con (01 den 06).
+2. Dat ten tep tieng Viet khong dau, khong chua khoang trang (VD: 20261225_NV1_Cay-thu-muc.png).
+3. Sau khi upload len GitHub:
+   - Trang `materials.html` se tu dong liet ke tu lieu kem nut Xem tai lieu & Tai xuong.
+   - Trang `projects.html` se tu dong hien thi anh minh hoa (co Lightbox phong to) va tep dinh kem ngay trong Chuyen de tuong ung.
+   - GitHub Actions se tu dong cap nhat `data/materials.json`.

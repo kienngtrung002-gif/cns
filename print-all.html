@@ -1,0 +1,164 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500&family=Lora:ital,wght@0,400;0,600;1,400&family=Playfair+Display:ital,wght@0,600;0,700;1,600&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="css/style.css">
+  <title>Bản in Hồ sơ PDF tổng hợp | Hồ sơ Học thuật Kỹ thuật số</title>
+  <style>
+    .print-toolbar {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-left: 3px solid var(--primary);
+      padding: 1.25rem 1.5rem;
+      margin: 1.5rem 0;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 1rem;
+    }
+    .print-divider {
+      margin: 2.5rem 0 1.5rem;
+      padding-bottom: 0.45rem;
+      border-bottom: 2px double var(--border-strong);
+      font-family: var(--font-display);
+      color: var(--primary);
+      font-size: 1.35rem;
+      font-weight: 700;
+      page-break-before: always;
+    }
+    .print-divider.first {
+      page-break-before: auto;
+    }
+  </style>
+</head>
+<body>
+  <div class="progress-bar" id="progressBar"></div>
+  <div class="issue-strip">
+    <div class="container issue-strip-inner">
+      <span>Hồ sơ Học thuật Cá nhân • Số 01 / 2026</span>
+      <span>Nhập môn Công nghệ số & Ứng dụng Trí tuệ nhân tạo</span>
+    </div>
+  </div>
+  <header class="navbar">
+    <div class="container navbar-inner">
+      <a class="brand" href="index.html">
+        <span class="brand-badge">P</span>
+        <span class="brand-title">
+          <strong>Digital Portfolio</strong>
+          <small>Academic Edition</small>
+        </span>
+      </a>
+      <nav aria-label="Điều hướng chính">
+        <ul class="nav-links" id="navLinks">
+          <li><a href="index.html">Giới thiệu</a></li>
+          <li><a href="projects.html">Dự án (I–VI)</a></li>
+          <li><a href="materials.html">Kho tư liệu</a></li>
+          <li><a href="reflection.html">Tổng kết</a></li>
+          <li><a href="print-all.html" class="active">Xuất PDF</a></li>
+        </ul>
+      </nav>
+      <div class="nav-actions">
+        <button id="themeToggle" class="icon-btn" type="button">☾ Phòng đọc tối</button>
+        <button id="menuToggle" class="icon-btn menu-toggle" type="button" aria-expanded="false" aria-label="Mở menu">☰</button>
+      </div>
+    </div>
+  </header>
+
+  <main class="container">
+    <div class="print-toolbar no-print">
+      <div>
+        <h2 style="margin:0 0 0.25rem;font-size:1.35rem;">Trình xuất Bản in Hồ sơ PDF Tổng hợp</h2>
+        <p style="margin:0;color:var(--text-muted);font-size:0.9rem;">
+          Tự động hợp nhất <strong>Trang Giới thiệu • 6 Chuyên đề Dự án • Danh mục Tư liệu • Trang Tổng kết</strong> theo định dạng ấn phẩm A4 để lưu trữ và nộp kèm URL.
+        </p>
+      </div>
+      <button class="btn btn-primary" type="button" onclick="window.print()">Lưu thành tệp PDF (Ctrl + P)</button>
+    </div>
+
+    <div id="compiledReport">Đang hợp nhất các phần nội dung của Portfolio...</div>
+  </main>
+
+  <footer class="footer">
+    <div class="container footer-inner">
+      <div>© 2026 Hồ sơ Học thuật Kỹ thuật số — <em>Nhập môn Công nghệ số và Ứng dụng Trí tuệ nhân tạo</em>.</div>
+      <div>Xuất bản trên GitHub Pages • Tuân thủ chuẩn mực Liêm chính học thuật</div>
+    </div>
+  </footer>
+  <button id="backToTop" class="back-to-top" type="button" aria-label="Về đầu trang">↑</button>
+  <script src="js/config.js"></script>
+  <script src="js/main.js"></script>
+  <script src="js/materials-loader.js"></script>
+  <script>
+    async function extractMain(url) {
+      const res = await fetch(url);
+      if (!res.ok) throw new Error("Không thể tải " + url);
+      const html = await res.text();
+      const doc = new DOMParser().parseFromString(html, "text/html");
+      const main = doc.querySelector("main");
+      if (!main) return "";
+      main.querySelectorAll(".jump-nav, .hero-cta").forEach(el => el.remove());
+      return main.innerHTML;
+    }
+
+    async function compilePortfolio() {
+      const target = document.getElementById("compiledReport");
+      try {
+        const [introHtml, projectsHtml, reflectionHtml, materials] = await Promise.all([
+          extractMain("index.html"),
+          extractMain("projects.html"),
+          extractMain("reflection.html"),
+          window.MaterialsLoader.getAllMaterials()
+        ]);
+
+        const materialsSummary = materials.folders.map(g => {
+          const items = g.files.length
+            ? g.files.map(f => `<li><code>${f.name}</code></li>`).join("")
+            : "<li><em>Chưa có tư liệu</em></li>";
+          return `<h4>${g.title || g.folder}</h4><ul>${items}</ul>`;
+        }).join("");
+
+        target.innerHTML = `
+          <div class="print-divider first">PHẦN I. GIỚI THIỆU TÁC GIẢ & MỤC TIÊU PORTFOLIO</div>
+          ${introHtml}
+          <div class="print-divider">PHẦN II. HỆ THỐNG HÓA SÁU CHUYÊN ĐỀ DỰ ÁN</div>
+          ${projectsHtml}
+          <div class="print-divider">PHẦN III. DANH MỤC TƯ LIỆU & PHỤ LỤC MINH CHỨNG</div>
+          <div class="card">${materialsSummary}</div>
+          <div class="print-divider">PHẦN IV. TỔNG KẾT & TỰ ĐÁNH GIÁ BẢN THÂN</div>
+          ${reflectionHtml}
+        `;
+
+        const slots = target.querySelectorAll("[data-auto-folder]");
+        const map = {};
+        materials.folders.forEach(g => map[g.folder] = g.files || []);
+        slots.forEach(slot => {
+          const folder = slot.getAttribute("data-auto-folder");
+          const files = map[folder] || [];
+          if (files.length === 0) {
+            slot.innerHTML = `<p class="empty-state" style="margin:0;">Thư mục minh chứng: <code>tai-lieu-hoc-tap/${folder}/</code> (chưa có tệp)</p>`;
+          } else {
+            const imgs = files.filter(f => /\.(png|jpe?g|webp|gif|svg)$/i.test(f.name));
+            const list = files.map(f => `<li>${f.name}</li>`).join("");
+            const imgHtml = imgs.map(img => `<img src="./${img.path.split("/").map(encodeURIComponent).join("/")}" alt="${img.name}" style="max-height:260px;margin:0.5rem 0;border:1px solid #d6cfc2;">`).join("");
+            slot.innerHTML = `<strong>Minh chứng đính kèm (${files.length} tệp):</strong><ul>${list}</ul>${imgHtml}`;
+          }
+        });
+      } catch (err) {
+        target.innerHTML = `
+          <div class="card">
+            <h3>Lưu ý khi mở trực tiếp tệp cục bộ (file://)</h3>
+            <p>Trình duyệt hạn chế hợp nhất nhiều trang khi mở trực tiếp qua giao thức <code>file://</code>. Vui lòng mở trang này trên đường dẫn <strong>GitHub Pages</strong> (hoặc Live Server trong VS Code) để xuất bản in PDF hoàn chỉnh.</p>
+          </div>
+        `;
+      }
+    }
+
+    document.addEventListener("DOMContentLoaded", compilePortfolio);
+  </script>
+</body>
+</html>

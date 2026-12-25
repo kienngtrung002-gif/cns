@@ -1,0 +1,336 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500&family=Lora:ital,wght@0,400;0,600;1,400&family=Playfair+Display:ital,wght@0,600;0,700;1,600&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="css/style.css">
+  <title>Dự án (I–VI) | Hồ sơ Học thuật Kỹ thuật số</title>
+</head>
+<body>
+  <div class="progress-bar" id="progressBar"></div>
+  <div class="issue-strip">
+    <div class="container issue-strip-inner">
+      <span>Hồ sơ Học thuật Cá nhân • Số 01 / 2026</span>
+      <span>Nhập môn Công nghệ số & Ứng dụng Trí tuệ nhân tạo</span>
+    </div>
+  </div>
+  <header class="navbar">
+    <div class="container navbar-inner">
+      <a class="brand" href="index.html">
+        <span class="brand-badge">P</span>
+        <span class="brand-title">
+          <strong>Digital Portfolio</strong>
+          <small>Academic Edition</small>
+        </span>
+      </a>
+      <nav aria-label="Điều hướng chính">
+        <ul class="nav-links" id="navLinks">
+          <li><a href="index.html">Giới thiệu</a></li>
+          <li><a href="projects.html" class="active">Dự án (I–VI)</a></li>
+          <li><a href="materials.html">Kho tư liệu</a></li>
+          <li><a href="reflection.html">Tổng kết</a></li>
+          <li><a href="print-all.html">Xuất PDF</a></li>
+        </ul>
+      </nav>
+      <div class="nav-actions">
+        <button id="themeToggle" class="icon-btn" type="button">☾ Phòng đọc tối</button>
+        <button id="menuToggle" class="icon-btn menu-toggle" type="button" aria-expanded="false" aria-label="Mở menu">☰</button>
+      </div>
+    </div>
+  </header>
+
+  <main class="container">
+    <section class="page-header">
+      <span class="eyebrow">Trang Dự án • Hệ thống hóa 6 Nhiệm vụ</span>
+      <h1>Quy trình Thực hiện & <em>Sản phẩm Học thuật</em></h1>
+      <p>
+        Trình bày chi tiết mục tiêu, phương pháp luận, phân tích chuyên sâu và phụ lục minh chứng tự động đồng bộ từ thư mục <code>tai-lieu-hoc-tap/</code>.
+      </p>
+    </section>
+
+    <nav class="jump-nav" aria-label="Mục lục nhanh các chuyên đề">
+      <a class="jump-pill" href="#nhiem-vu-1">I. Quản lý tệp</a>
+      <a class="jump-pill" href="#nhiem-vu-2">II. Tìm kiếm thông tin</a>
+      <a class="jump-pill" href="#nhiem-vu-3">III. Viết Prompt</a>
+      <a class="jump-pill" href="#nhiem-vu-4">IV. Hợp tác nhóm</a>
+      <a class="jump-pill" href="#nhiem-vu-5">V. Sáng tạo AI</a>
+      <a class="jump-pill" href="#nhiem-vu-6">VI. AI có trách nhiệm</a>
+    </nav>
+
+    <!-- CHUYÊN ĐỀ I -->
+    <article class="task-card" id="nhiem-vu-1">
+      <div class="task-header">
+        <div>
+          <span class="tag">Chuyên đề I • Bài 1 (Mục 1.4) — Máy tính & Thiết bị ngoại vi</span>
+          <h2>Quản lý tệp và thư mục khoa học</h2>
+        </div>
+        <span class="tag tag-success">Tiêu chuẩn Mức 4</span>
+      </div>
+
+      <div class="callout">
+        <strong>Mục tiêu bài tập:</strong> Thiết lập cấu trúc thư mục học tập khoa học, quy tắc đặt tên tệp nhất quán – sáng tạo và lý giải sâu sắc tư duy tổ chức dữ liệu số.
+      </div>
+
+      <h3>1. Kiến trúc thư mục học tập (Kết hợp mô hình PARA & Học kỳ)</h3>
+<pre><code>DaiHoc_2026/
+├── 01_Hoc-ky-1/
+│   ├── NMCN_Nhap-mon-Cong-nghe-so/
+│   │   ├── 01_Giao-trinh-Slide/
+│   │   ├── 02_Bai-tap-Tuan/
+│   │   ├── 03_Du-an-Portfolio/
+│   │   └── 04_Tai-lieu-Tham-khao/
+├── 02_Du-an-Ca-nhan/
+├── 03_Tai-nguyen-Dung-chung/
+└── 99_Luu-tru-Archive/</code></pre>
+
+      <h3>2. Quy tắc đặt tên tệp chuẩn hóa</h3>
+      <p>Cấu trúc chuẩn: <code>YYYYMMDD_MaMon_LoaiTaiLieu_TenNoiDung_vX.ext</code></p>
+      <ul>
+        <li><strong>Tiền tố ngày (YYYYMMDD):</strong> Bảo đảm tệp tự động sắp xếp chính xác theo trình tự thời gian trên mọi hệ điều hành và kho lưu trữ đám mây.</li>
+        <li><strong>Tiếng Việt không dấu & dấu phân cách nhất quán:</strong> Loại bỏ hoàn toàn lỗi mã hóa ký tự URL (<code>%20</code>) khi chia sẻ hoặc xuất bản trên GitHub Pages.</li>
+        <li><strong>Quản trị phiên bản (<code>v1</code>, <code>v2</code>, <code>final</code>):</strong> Lưu vết quá trình chỉnh sửa, phòng tránh ghi đè dữ liệu trong quá trình biên tập.</li>
+        <li><strong>Ví dụ minh họa:</strong> <code>20261220_NMCN_BT2_Danh-gia-nguon-tin_v2.pdf</code></li>
+      </ul>
+
+      <h3>3. Lý giải tư duy tổ chức dữ liệu</h3>
+      <p>
+        [Bổ sung phân tích cá nhân của bạn: Giải thích lý do đánh số thứ tự 01–99 để cố định ưu tiên hiển thị, giới hạn độ sâu thư mục ≤4 cấp để giảm thời gian truy xuất, và chiến lược sao lưu 3-2-1 giữa máy cá nhân, Google Drive/OneDrive và GitHub.]
+      </p>
+
+      <div class="auto-files-box" data-auto-folder="01_Quan-ly-tep-va-thu-muc"></div>
+    </article>
+
+    <!-- CHUYÊN ĐỀ II -->
+    <article class="task-card" id="nhiem-vu-2">
+      <div class="task-header">
+        <div>
+          <span class="tag">Chuyên đề II • Bài 2 (Mục 2.4) — Khai thác dữ liệu & Thông tin</span>
+          <h2>Tìm kiếm và đánh giá thông tin học thuật</h2>
+        </div>
+        <span class="tag tag-success">Tiêu chuẩn Mức 4 (≥5 toán tử)</span>
+      </div>
+
+      <div class="callout">
+        <strong>Mục tiêu bài tập:</strong> Kết hợp linh hoạt trên 4 toán tử tìm kiếm nâng cao để khoanh vùng tài liệu học thuật đáng tin cậy và đánh giá nguồn tin bằng khung chuẩn CRAAP.
+      </div>
+
+      <h3>1. Chiến lược kết hợp toán tử tìm kiếm nâng cao</h3>
+      <p>Chủ đề tra cứu: <strong>[Điền chủ đề học thuật bạn đã thực hiện, VD: Ứng dụng AI tạo sinh trong giáo dục đại học]</strong></p>
+<pre><code>"generative AI" AND ("higher education" OR "academic integrity") filetype:pdf (site:.edu OR site:.gov) -blog -advertisement after:2023</code></pre>
+      <ul>
+        <li><code>"..."</code>: Khớp chính xác thuật ngữ chuyên môn, tránh phân mảnh từ khóa.</li>
+        <li><code>AND</code> / <code>OR</code>: Ràng buộc giao thoa hai khái niệm và mở rộng các biến thể đồng nghĩa.</li>
+        <li><code>filetype:pdf</code>: Trực tiếp truy xuất bài báo khoa học, báo cáo chuyên đề và tài liệu chính thức.</li>
+        <li><code>site:.edu</code> / <code>site:.gov</code>: Giới hạn phạm vi vào các viện nghiên cứu, trường đại học và cơ quan công lập.</li>
+        <li><code>-blog</code> / <code>-advertisement</code>: Lọc bỏ nội dung thương mại và nguồn thứ cấp thiếu phản biện.</li>
+        <li><code>after:2023</code>: Bảo đảm tính thời sự trong bối cảnh công nghệ AI phát triển nhanh.</li>
+      </ul>
+
+      <h3>2. Bảng thẩm định độ tin cậy nguồn tin (Khung CRAAP)</h3>
+      <div class="table-wrap">
+        <table>
+          <thead>
+            <tr>
+              <th>Tiêu chí CRAAP</th>
+              <th>Nguồn 1: [Tên tài liệu / Bài báo 1]</th>
+              <th>Nguồn 2: [Tên tài liệu / Bài báo 2]</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td><strong>Currency (Tính cập nhật)</strong></td>
+              <td>Xuất bản năm [2024/2025]; dữ liệu phản ánh bối cảnh nghiên cứu hiện hành.</td>
+              <td>[Điền năm xuất bản & nhận xét]</td>
+            </tr>
+            <tr>
+              <td><strong>Relevance (Mức độ liên quan)</strong></td>
+              <td>Đáp ứng trực tiếp câu hỏi nghiên cứu ở trình độ đại học.</td>
+              <td>[Điền mức độ phù hợp]</td>
+            </tr>
+            <tr>
+              <td><strong>Authority (Uy tín tác giả)</strong></td>
+              <td>Tác giả thuộc cơ sở đào tạo/viện nghiên cứu uy tín, có phản biện khoa học.</td>
+              <td>[Điền thông tin tác giả/tổ chức]</td>
+            </tr>
+            <tr>
+              <td><strong>Accuracy (Độ chính xác)</strong></td>
+              <td>Phương pháp rõ ràng, số liệu và trích dẫn gốc kiểm chứng được.</td>
+              <td>[Điền đánh giá bằng chứng]</td>
+            </tr>
+            <tr>
+              <td><strong>Purpose (Mục đích)</strong></td>
+              <td>Phục vụ nghiên cứu – giáo dục khách quan, không mang động cơ thương mại.</td>
+              <td>[Điền mục đích xuất bản]</td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+
+      <div class="auto-files-box" data-auto-folder="02_Tim-kiem-thong-tin"></div>
+    </article>
+
+    <!-- CHUYÊN ĐỀ III -->
+    <article class="task-card" id="nhiem-vu-3">
+      <div class="task-header">
+        <div>
+          <span class="tag">Chuyên đề III • Bài 3 (Mục 3.4) — Tổng quan về Trí tuệ nhân tạo</span>
+          <h2>Viết Prompt hiệu quả cho tác vụ học tập</h2>
+        </div>
+        <span class="tag tag-success">Tiêu chuẩn Mức 4</span>
+      </div>
+
+      <div class="callout">
+        <strong>Mục tiêu bài tập:</strong> Đối chiếu Prompt ban đầu và Prompt cải tiến áp dụng kỹ thuật Prompt Engineering, kèm phân tích cơ chế hoạt động của mô hình ngôn ngữ lớn (LLM).
+      </div>
+
+      <div class="compare-grid">
+        <div class="compare-box">
+          <h4>Phiên bản 1 — Prompt ban đầu</h4>
+          <p><em>"Hãy giải thích về đạo đức AI cho tôi làm bài thuyết trình."</em></p>
+          <p><strong>Hạn chế đầu ra:</strong> Nội dung dàn trải, thiếu trọng tâm học thuật, không tương thích thời lượng thuyết trình và dễ xuất hiện luận điểm chung chung.</p>
+        </div>
+        <div class="compare-box improved">
+          <h4>Phiên bản 2 — Prompt cải tiến (Role • Context • Constraints • CoT)</h4>
+          <p><em>"Đóng vai giảng viên ngành Khoa học Máy tính. Bối cảnh: Tôi là sinh viên năm nhất chuẩn bị bài thuyết trình 7 phút về Đạo đức AI trong học tập. Hãy xây dựng dàn ý 4 phần theo trình tự suy luận từng bước (Chain-of-Thought): vấn đề cốt lõi, 2 tình huống thực tế tại đại học, nguyên tắc ứng xử và câu hỏi phản biện. Ràng buộc: trình bày bảng Markdown, súc tích, không bịa đặt số liệu."</em></p>
+          <p><strong>Cải thiện đầu ra:</strong> Cấu trúc mạch lạc đúng khung 7 phút, tình huống sát thực tiễn đại học và giảm thiểu tối đa thông tin suy diễn.</p>
+        </div>
+      </div>
+
+      <h3>Phân tích chuyên sâu về cơ chế hoạt động của AI</h3>
+      <p>
+        Mô hình ngôn ngữ lớn (LLM) vận hành dựa trên cơ chế dự đoán phân phối xác suất của đơn vị từ (token) kế tiếp trong cửa sổ ngữ cảnh (context window). Khi câu lệnh đầu vào quá khái quát, không gian xác suất trải rộng khiến mô hình dễ sinh nội dung trung bình hoặc gặp hiện tượng ảo giác (hallucination). Việc thiết lập tường minh <strong>Vai trò (Role)</strong>, <strong>Bối cảnh (Context)</strong>, <strong>Ràng buộc (Constraints)</strong> và <strong>Suy luận từng bước (Chain-of-Thought)</strong> đóng vai trò neo ngữ cảnh, định hướng mô hình tập trung vào miền tri thức học thuật chính xác hơn.
+      </p>
+
+      <div class="auto-files-box" data-auto-folder="03_Viet-Prompt-hieu-qua"></div>
+    </article>
+
+    <!-- CHUYÊN ĐỀ IV -->
+    <article class="task-card" id="nhiem-vu-4">
+      <div class="task-header">
+        <div>
+          <span class="tag">Chuyên đề IV • Bài 4 (Mục 4.4) — Giao tiếp & Hợp tác số</span>
+          <h2>Sử dụng công cụ hợp tác trực tuyến cho dự án nhóm</h2>
+        </div>
+        <span class="tag tag-success">Tiêu chuẩn Mức 4</span>
+      </div>
+
+      <div class="callout">
+        <strong>Mục tiêu bài tập:</strong> Ứng dụng công cụ quản lý dự án trực tuyến (Trello / Notion / Asana / ClickUp) tích hợp tính năng nâng cao để phân công minh bạch và tối ưu hóa quy trình nhóm.
+      </div>
+
+      <h3>1. Công cụ triển khai & Tính năng nâng cao</h3>
+      <ul>
+        <li><strong>Nền tảng sử dụng:</strong> [Ví dụ: Trello kết hợp Google Workspace / Notion Workspace]</li>
+        <li><strong>Luồng công việc Kanban:</strong> Phân tách 4 giai đoạn <code>Cần làm → Đang thực hiện → Rà soát chéo (Peer Review) → Hoàn thành</code> gắn trách nhiệm cá nhân rõ ràng.</li>
+        <li><strong>Tính năng nâng cao:</strong> Gán nhãn mức độ ưu tiên, thiết lập hạn hoàn thành kèm nhắc việc tự động (Automation / Timeline View), Checklist tiêu chí nghiệm thu và trao đổi tập trung ngay trên thẻ nhiệm vụ.</li>
+      </ul>
+
+      <h3>2. Tối ưu hóa quy trình phối hợp trực tuyến</h3>
+      <p>
+        [Trình bày cụ thể cách nhóm xử lý điểm nghẽn tiến độ, áp dụng giao tiếp bất đồng bộ (asynchronous communication) để hạn chế họp dàn trải và tổ chức kiểm tra chéo chất lượng sản phẩm trước hạn nộp.]
+      </p>
+
+      <div class="auto-files-box" data-auto-folder="04_Hop-tac-truc-tuyen"></div>
+    </article>
+
+    <!-- CHUYÊN ĐỀ V -->
+    <article class="task-card" id="nhiem-vu-5">
+      <div class="task-header">
+        <div>
+          <span class="tag">Chuyên đề V • Bài 5 (Mục 5.4) — Sáng tạo nội dung số</span>
+          <h2>Sử dụng AI tạo sinh hỗ trợ sáng tạo nội dung</h2>
+        </div>
+        <span class="tag tag-success">Tiêu chuẩn Mức 4</span>
+      </div>
+
+      <div class="callout">
+        <strong>Mục tiêu bài tập:</strong> Trưng bày sản phẩm nội dung số hoàn thiện (video, infographic, bài viết hoặc slide) có AI hỗ trợ, làm rõ quy trình sản xuất và dấu ấn biên tập của người học.
+      </div>
+
+      <h3>1. Quy trình phối hợp công cụ AI & Biên tập cá nhân</h3>
+      <ol>
+        <li><strong>Nghiên cứu & Xây dựng kịch bản:</strong> Dùng LLM để gợi mở cấu trúc ý tưởng; tự đối chiếu nguồn học thuật để bảo đảm tính chính xác nội dung.</li>
+        <li><strong>Thiết kế hình ảnh & Trình bày:</strong> Tạo tư liệu thị giác bằng AI tạo ảnh, sau đó tinh chỉnh bố cục, bảng màu và kiểu chữ tiếng Việt trên Canva / Figma.</li>
+        <li><strong>Hậu kỳ & Kiểm duyệt:</strong> Rà soát bản quyền, độ nhất quán thông điệp và hoàn thiện sản phẩm đầu ra trước khi công bố.</li>
+      </ol>
+
+      <h3>2. Trưng bày sản phẩm đa phương tiện</h3>
+      <p>
+        <em>Hướng dẫn nhúng:</em> Nếu sản phẩm là video YouTube, Google Slides hoặc Canva, hãy bỏ dấu chú thích khung <code>&lt;iframe&gt;</code> bên dưới và dán đường dẫn nhúng của bạn. Nếu là hình ảnh hoặc PDF, chỉ cần tải tệp vào <code>tai-lieu-hoc-tap/05_Sang-tao-noi-dung-AI/</code>.
+      </p>
+      <!--
+      <div class="media-frame">
+        <iframe src="https://www.youtube.com/embed/VIDEO_ID" title="Sản phẩm sáng tạo nội dung AI" allowfullscreen></iframe>
+      </div>
+      -->
+
+      <div class="auto-files-box" data-auto-folder="05_Sang-tao-noi-dung-AI"></div>
+    </article>
+
+    <!-- CHUYÊN ĐỀ VI -->
+    <article class="task-card" id="nhiem-vu-6">
+      <div class="task-header">
+        <div>
+          <span class="tag">Chuyên đề VI • Bài 6 (Mục 6.4) — An toàn & Liêm chính học thuật</span>
+          <h2>Sử dụng AI có trách nhiệm trong học tập & nghiên cứu</h2>
+        </div>
+        <span class="tag tag-success">Tiêu chuẩn Mức 4</span>
+      </div>
+
+      <div class="callout">
+        <strong>Mục tiêu bài tập:</strong> Thiết lập bộ nguyên tắc cá nhân (5–7 điều) liên kết chặt chẽ với chính sách liêm chính học thuật, kèm tư duy phản biện và giải pháp cho các thách thức đạo đức AI.
+      </div>
+
+      <h3>1. Bộ 6 nguyên tắc cá nhân về sử dụng AI có trách nhiệm</h3>
+      <div class="principles-grid">
+        <div class="principle-item">
+          <strong>Nguyên tắc 1. Minh bạch & Khai báo</strong>
+          Luôn công bố rõ tên công cụ AI, mục đích và phạm vi sử dụng trong bài tập, tiểu luận theo quy định liêm chính học thuật của nhà trường.
+        </div>
+        <div class="principle-item">
+          <strong>Nguyên tắc 2. Làm chủ tư duy (Human-in-the-loop)</strong>
+          Chỉ sử dụng AI như đối tác gợi mở, phản biện hoặc hỗ trợ kỹ thuật; không sao chép thô văn bản AI để nộp như sản phẩm trí tuệ cá nhân.
+        </div>
+        <div class="principle-item">
+          <strong>Nguyên tắc 3. Kiểm chứng sự thật & Nguồn gốc</strong>
+          Đối chiếu mọi số liệu, lập luận và tài liệu trích dẫn do AI đề xuất với ấn phẩm khoa học gốc nhằm loại bỏ ảo giác thông tin.
+        </div>
+        <div class="principle-item">
+          <strong>Nguyên tắc 4. Bảo mật & Quyền riêng tư</strong>
+          Không nạp dữ liệu định danh cá nhân, mật khẩu hay dữ liệu nghiên cứu chưa ẩn danh vào các nền tảng AI công cộng.
+        </div>
+        <div class="principle-item">
+          <strong>Nguyên tắc 5. Tôn trọng bản quyền trí tuệ</strong>
+          Không yêu cầu AI sao chép phong cách hoặc nội dung có bản quyền trái phép; trích dẫn đầy đủ nguồn hình ảnh, mã nguồn và học liệu.
+        </div>
+        <div class="principle-item">
+          <strong>Nguyên tắc 6. Phản biện thiên kiến & Công bằng</strong>
+          Đọc thẩm định đầu ra của AI với tinh thần khoa học để loại trừ định kiến văn hóa, giới tính hoặc lập luận thiếu cân bằng.
+        </div>
+      </div>
+
+      <h3>2. Phân tích phản biện thách thức đạo đức AI & Giải pháp</h3>
+      <ul>
+        <li><strong>Nguy cơ suy giảm năng lực tư duy độc lập (Cognitive offloading):</strong> Lệ thuộc vào AI để tóm tắt và viết thay sẽ làm xói mòn khả năng lập luận của sinh viên. <em>Giải pháp:</em> Luôn tự xây dựng cấu trúc luận điểm và bản nháp sơ khởi trước khi dùng AI rà soát ngữ pháp hoặc đặt câu hỏi phản biện.</li>
+        <li><strong>Thách thức minh chứng liêm chính học thuật:</strong> Các phần mềm phát hiện văn bản AI hiện hành vẫn tồn tại sai số báo động giả. <em>Giải pháp:</em> Duy trì nhật ký Prompt và lịch sử phiên bản (Google Docs Version History / Git commit history) làm bằng chứng quá trình lao động học thuật minh bạch.</li>
+      </ul>
+
+      <div class="auto-files-box" data-auto-folder="06_AI-co-trach-nhiem"></div>
+    </article>
+  </main>
+
+  <footer class="footer">
+    <div class="container footer-inner">
+      <div>© 2026 Hồ sơ Học thuật Kỹ thuật số — <em>Nhập môn Công nghệ số và Ứng dụng Trí tuệ nhân tạo</em>.</div>
+      <div>Xuất bản trên GitHub Pages • Tuân thủ chuẩn mực Liêm chính học thuật</div>
+    </div>
+  </footer>
+  <button id="backToTop" class="back-to-top" type="button" aria-label="Về đầu trang">↑</button>
+  <script src="js/config.js"></script>
+  <script src="js/main.js"></script>
+  <script src="js/materials-loader.js"></script>
+</body>
+</html>

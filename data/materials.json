@@ -1,0 +1,52 @@
+{
+  "generated_at": "2026-12-25T13:07:34Z",
+  "root": "tai-lieu-hoc-tap",
+  "folders": [
+    {
+      "folder": "00_Tong-quan-mon-hoc",
+      "title": "00. Tổng quan môn học & Rubric",
+      "files": [
+        {
+          "name": "Huong-dan-them-tai-lieu.txt",
+          "path": "tai-lieu-hoc-tap/00_Tong-quan-mon-hoc/Huong-dan-them-tai-lieu.txt",
+          "size": 600
+        }
+      ]
+    },
+    {
+      "folder": "01_Quan-ly-tep-va-thu-muc",
+      "title": "I. Nhiệm vụ 1: Quản lý tệp và thư mục",
+      "files": []
+    },
+    {
+      "folder": "02_Tim-kiem-thong-tin",
+      "title": "II. Nhiệm vụ 2: Tìm kiếm & đánh giá thông tin",
+      "files": []
+    },
+    {
+      "folder": "03_Viet-Prompt-hieu-qua",
+      "title": "III. Nhiệm vụ 3: Viết Prompt hiệu quả",
+      "files": []
+    },
+    {
+      "folder": "04_Hop-tac-truc-tuyen",
+      "title": "IV. Nhiệm vụ 4: Hợp tác trực tuyến",
+      "files": []
+    },
+    {
+      "folder": "05_Sang-tao-noi-dung-AI",
+      "title": "V. Nhiệm vụ 5: Sáng tạo nội dung với AI",
+      "files": []
+    },
+    {
+      "folder": "06_AI-co-trach-nhiem",
+      "title": "VI. Nhiệm vụ 6: AI có trách nhiệm",
+      "files": []
+    },
+    {
+      "folder": "99_Ho-so-nop-bai-PDF",
+      "title": "Phụ lục: Hồ sơ xuất PDF lưu trữ",
+      "files": []
+    }
+  ]
+}

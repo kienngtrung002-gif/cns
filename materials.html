@@ -1,0 +1,79 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500&family=Lora:ital,wght@0,400;0,600;1,400&family=Playfair+Display:ital,wght@0,600;0,700;1,600&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="css/style.css">
+  <title>Kho tư liệu học tập | Hồ sơ Học thuật Kỹ thuật số</title>
+</head>
+<body>
+  <div class="progress-bar" id="progressBar"></div>
+  <div class="issue-strip">
+    <div class="container issue-strip-inner">
+      <span>Hồ sơ Học thuật Cá nhân • Số 01 / 2026</span>
+      <span>Nhập môn Công nghệ số & Ứng dụng Trí tuệ nhân tạo</span>
+    </div>
+  </div>
+  <header class="navbar">
+    <div class="container navbar-inner">
+      <a class="brand" href="index.html">
+        <span class="brand-badge">P</span>
+        <span class="brand-title">
+          <strong>Digital Portfolio</strong>
+          <small>Academic Edition</small>
+        </span>
+      </a>
+      <nav aria-label="Điều hướng chính">
+        <ul class="nav-links" id="navLinks">
+          <li><a href="index.html">Giới thiệu</a></li>
+          <li><a href="projects.html">Dự án (I–VI)</a></li>
+          <li><a href="materials.html" class="active">Kho tư liệu</a></li>
+          <li><a href="reflection.html">Tổng kết</a></li>
+          <li><a href="print-all.html">Xuất PDF</a></li>
+        </ul>
+      </nav>
+      <div class="nav-actions">
+        <button id="themeToggle" class="icon-btn" type="button">☾ Phòng đọc tối</button>
+        <button id="menuToggle" class="icon-btn menu-toggle" type="button" aria-expanded="false" aria-label="Mở menu">☰</button>
+      </div>
+    </div>
+  </header>
+
+  <main class="container">
+    <section class="page-header">
+      <span class="eyebrow">Thư viện Lưu trữ • Tự động nạp từ tai-lieu-hoc-tap/</span>
+      <h1>Kho Tư liệu <em>Học tập & Minh chứng</em></h1>
+      <p>
+        Danh mục toàn bộ đề cương, hình ảnh minh họa, bảng thẩm định nguồn tin, sản phẩm sáng tạo và bản lưu PDF được tổ chức khoa học và đồng bộ tự động từ kho mã nguồn GitHub.
+      </p>
+    </section>
+
+    <div class="toolbar">
+      <input id="materialsSearch" class="search-input" type="search" placeholder="Tra cứu theo tên tệp (VD: rubric, bai2, prompt, pdf)...">
+      <select id="materialsFolderFilter" class="select-input" aria-label="Lọc theo danh mục">
+        <option value="ALL">Tất cả danh mục</option>
+      </select>
+    </div>
+
+    <p id="materialsStats" class="section-subtitle" style="margin-bottom:1.1rem;">Đang tổng hợp danh mục tư liệu...</p>
+
+    <div id="materialsLibraryContainer">
+      <div class="card">Đang nạp danh sách tư liệu...</div>
+    </div>
+  </main>
+
+  <footer class="footer">
+    <div class="container footer-inner">
+      <div>© 2026 Hồ sơ Học thuật Kỹ thuật số — <em>Nhập môn Công nghệ số và Ứng dụng Trí tuệ nhân tạo</em>.</div>
+      <div>Xuất bản trên GitHub Pages • Tuân thủ chuẩn mực Liêm chính học thuật</div>
+    </div>
+  </footer>
+  <button id="backToTop" class="back-to-top" type="button" aria-label="Về đầu trang">↑</button>
+  <script src="js/config.js"></script>
+  <script src="js/main.js"></script>
+  <script src="js/materials-loader.js"></script>
+</body>
+</html>
