@@ -1,16 +1,4 @@
 /**
- * TRÌNH ĐỌC TÀI LIỆU MÃ NGUỒN MỞ 100% (OPEN-SOURCE CLIENT-SIDE READER)
- * ---------------------------------------------------------------------------
- * Toàn bộ tài liệu được xử lý trực tiếp trên trình duyệt bằng các thư viện
- * mã nguồn mở (lazy-load theo nhu cầu, không gửi tệp qua máy chủ độc quyền):
- * - PDF (.pdf)          : Mozilla PDF.js (Apache-2.0) + Dự phòng trình duyệt gốc
- * - Word (.docx)        : Mammoth.js (BSD-2-Clause) + DOMPurify (Apache-2.0)
- * - Slide (.pptx)       : JSZip (MIT) + XML Parser đọc trực tiếp từng slide, hình ảnh & ghi chú
- * - Bảng tính (.xlsx,.xls,.csv,.ods): SheetJS Community Edition (Apache-2.0)
- * - Markdown (.md)      : Marked.js (MIT) + DOMPurify + Highlight.js (BSD-3-Clause)
- * - Mã nguồn & Văn bản  : Highlight.js (BSD-3-Clause) tô màu cú pháp + sao chép
- * - Tệp nén (.zip)      : JSZip (MIT) duyệt cây thư mục và đọc xem trước tệp bên trong
- * - Ảnh, Video & Audio  : Chuẩn Web mở (HTML5 Lightbox xoay/zoom & phát đa tốc độ)
  */
 (function () {
   const loadedScripts = {};
@@ -24,7 +12,7 @@
       let idx = 0;
       function tryNext() {
         if (idx >= urls.length) {
-          reject(new Error("Không thể nạp thư viện mã nguồn mở từ CDN."));
+          reject(new Error("Không thể nạp thư viện từ CDN."));
           return;
         }
         const script = document.createElement("script");
@@ -176,7 +164,6 @@
           </div>
         </div>
         <div class="reader-stage pdf-stage" data-role="stage" tabindex="0">
-          <div class="reader-loading">Đang tải tài liệu PDF...</div>
         </div>
       </div>
     `;
@@ -330,13 +317,12 @@
     }
   }
 
-  /* 2. Word (.docx) — Mammoth.js (BSD-2-Clause) + DOMPurify */
+  /* 2. Word (.docx) */
   async function renderDocx(container, source) {
     container.innerHTML = `
       <div class="doc-reader">
         <div class="reader-toolbar">
           <div class="reader-group">
-            <span class="reader-badge">Mammoth.js • DOCX mã nguồn mở</span>
           </div>
           <div class="reader-group">
             <button type="button" class="btn-xs btn-xs-primary" data-act="docx-html">Bản trình bày</button>
@@ -345,7 +331,6 @@
           </div>
         </div>
         <div class="reader-stage" data-role="stage">
-          <div class="reader-loading">Đang phân tích tệp .docx trực tiếp trên trình duyệt bằng Mammoth.js...</div>
         </div>
       </div>
     `;
@@ -399,13 +384,12 @@
     }
   }
 
-  /* 3. PowerPoint (.pptx) — JSZip (MIT) + XML Parser */
+  /* 3. PowerPoint (.pptx) */
   async function renderPptx(container, source) {
     container.innerHTML = `
       <div class="doc-reader">
         <div class="reader-toolbar">
           <div class="reader-group">
-            <span class="reader-badge">JSZip • Đọc PPTX mã nguồn mở</span>
             <button type="button" class="btn-xs" data-act="prev">◀ Slide trước</button>
             <span class="reader-page-box">Slide <strong data-role="slide-num">1</strong> / <span data-role="slide-total">…</span></span>
             <button type="button" class="btn-xs" data-act="next">Slide sau ▶</button>
@@ -415,7 +399,6 @@
           </div>
         </div>
         <div class="reader-stage" data-role="stage">
-          <div class="reader-loading">Đang giải nén và đọc các trang trình chiếu .pptx trực tiếp trên trình duyệt...</div>
         </div>
       </div>
     `;
@@ -562,20 +545,18 @@
     }
   }
 
-  /* 4. Bảng tính (.xlsx, .xls, .csv, .ods) — SheetJS CE (Apache-2.0) */
+  /* 4. Bảng tính (.xlsx, .xls, .csv, .ods) */
   async function renderSheet(container, source) {
     container.innerHTML = `
       <div class="doc-reader">
         <div class="reader-toolbar">
           <div class="reader-group" data-role="sheet-tabs">
-            <span class="reader-badge">SheetJS CE • Mã nguồn mở</span>
           </div>
           <div class="reader-group">
             <input type="search" class="reader-search" data-act="sheet-search" placeholder="Lọc nhanh dòng trong bảng...">
           </div>
         </div>
         <div class="reader-stage" data-role="stage">
-          <div class="reader-loading">Đang nạp trình đọc bảng tính mã nguồn mở SheetJS...</div>
         </div>
       </div>
     `;
@@ -656,13 +637,12 @@
     }
   }
 
-  /* 5. Markdown (.md) — Marked.js (MIT) + DOMPurify + Highlight.js */
+  /* 5. Markdown (.md) */
   async function renderMarkdown(container, source) {
     container.innerHTML = `
       <div class="doc-reader">
         <div class="reader-toolbar">
           <div class="reader-group">
-            <span class="reader-badge">Marked.js • Markdown mã nguồn mở</span>
           </div>
           <div class="reader-group">
             <button type="button" class="btn-xs btn-xs-primary" data-act="md-rendered">Bản trình bày</button>
@@ -671,7 +651,6 @@
           </div>
         </div>
         <div class="reader-stage" data-role="stage">
-          <div class="reader-loading">Đang định dạng tài liệu Markdown...</div>
         </div>
       </div>
     `;
@@ -722,14 +701,13 @@
     }
   }
 
-  /* 6. Mã nguồn & Văn bản — Highlight.js (BSD-3-Clause) */
+  /* 6. Mã nguồn & Văn bản */
   async function renderText(container, source) {
     const ext = getExt(source.title).toUpperCase() || "TXT";
     container.innerHTML = `
       <div class="doc-reader">
         <div class="reader-toolbar">
           <div class="reader-group">
-            <span class="reader-badge">Highlight.js • Mã nguồn (${escapeHtml(ext)})</span>
           </div>
           <div class="reader-group">
             <button type="button" class="btn-xs" data-act="wrap">Ngắt dòng: Bật</button>
@@ -737,7 +715,6 @@
           </div>
         </div>
         <div class="reader-stage" data-role="stage">
-          <div class="reader-loading">Đang nạp nội dung văn bản / mã nguồn...</div>
         </div>
       </div>
     `;
@@ -785,20 +762,17 @@
     }
   }
 
-  /* 7. Tệp nén (.zip) — JSZip (MIT) */
+  /* 7. Tệp nén (.zip) */
   async function renderZip(container, source) {
     container.innerHTML = `
       <div class="doc-reader">
         <div class="reader-toolbar">
           <div class="reader-group">
-            <span class="reader-badge">JSZip • Trình duyệt tệp nén ZIP</span>
           </div>
           <div class="reader-group">
-            <span class="reader-page-box" data-role="zip-count">Đang đọc danh mục…</span>
           </div>
         </div>
         <div class="reader-stage" data-role="stage">
-          <div class="reader-loading">Đang kiểm tra nội dung bên trong tệp nén .zip...</div>
         </div>
       </div>
     `;
@@ -868,7 +842,6 @@
       <div class="doc-reader">
         <div class="reader-toolbar">
           <div class="reader-group">
-            <span class="reader-badge">Trình xem ảnh minh họa</span>
           </div>
           <div class="reader-group">
             <button type="button" class="btn-xs" data-act="zoom-out">−</button>
@@ -922,7 +895,6 @@
       <div class="doc-reader">
         <div class="reader-toolbar">
           <div class="reader-group">
-            <span class="reader-badge">${kind === "video" ? "HTML5 Video • Chuẩn mở" : "HTML5 Audio • Chuẩn mở"}</span>
           </div>
           <div class="reader-group">
             <label style="font-size:0.8rem;color:var(--text-muted);">Tốc độ:</label>
@@ -964,8 +936,6 @@
       container.innerHTML = `
         <div class="reader-notice">
           <strong>Định dạng nhị phân cũ (<code>.${escapeHtml(getExt(source.title))}</code>):</strong>
-          Để bảo đảm 100% mã nguồn mở và không gửi tệp lên máy chủ độc quyền bên ngoài, trình đọc hỗ trợ trực tiếp định dạng hiện đại <code>.docx</code>, <code>.pptx</code>, <code>.xlsx</code>, <code>.ods</code> và <code>.pdf</code>.
-          Bạn có thể bấm <strong>Tải xuống</strong> để mở bằng <strong>LibreOffice</strong> (mã nguồn mở) hoặc lưu lại sang <code>.docx</code> / <code>.pptx</code> / <code>.pdf</code>.
         </div>
       `;
       return;

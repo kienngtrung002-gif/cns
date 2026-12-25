@@ -1,18 +1,8 @@
 (function () {
   const root = document.documentElement;
-  const savedTheme = localStorage.getItem("portfolio_editorial_theme");
-  root.setAttribute("data-theme", savedTheme || "light");
-
   const savedBotanical = localStorage.getItem("portfolio_botanical_fx");
   const botanicalEnabledInit = savedBotanical !== "off";
   root.setAttribute("data-botanical", botanicalEnabledInit ? "on" : "off");
-
-  function updateThemeButton(btn) {
-    if (!btn) return;
-    const isDark = root.getAttribute("data-theme") === "dark";
-    btn.innerHTML = isDark ? "☀ Giao diện sáng" : "☾ Giao diện tối";
-    btn.setAttribute("aria-label", isDark ? "Chuyển giao diện sáng" : "Chuyển giao diện tối");
-  }
 
   function updateBotanicalButton(btn) {
     if (!btn) return;
@@ -78,17 +68,6 @@
   }
 
   document.addEventListener("DOMContentLoaded", () => {
-    const themeBtn = document.getElementById("themeToggle");
-    updateThemeButton(themeBtn);
-    if (themeBtn) {
-      themeBtn.addEventListener("click", () => {
-        const next = root.getAttribute("data-theme") === "dark" ? "light" : "dark";
-        root.setAttribute("data-theme", next);
-        localStorage.setItem("portfolio_editorial_theme", next);
-        updateThemeButton(themeBtn);
-      });
-    }
-
     const botBtn = document.getElementById("botanicalToggle");
     updateBotanicalButton(botBtn);
     if (botBtn) {
@@ -151,7 +130,7 @@
     modal.innerHTML = `
       <div class="modal-dialog" id="previewModalDialog" role="dialog" aria-modal="true" aria-labelledby="previewModalTitle">
         <div class="modal-header">
-          <h3 class="modal-title" id="previewModalTitle">Trình đọc tài liệu mã nguồn mở</h3>
+          <h3 class="modal-title" id="previewModalTitle">Tài liệu</h3>
           <div style="display:flex;gap:0.45rem;align-items:center;flex-wrap:wrap;">
             <button id="previewFullscreenBtn" class="btn-xs" type="button" title="Mở rộng toàn màn hình">⛶ Toàn màn hình</button>
             <a id="previewDownloadBtn" class="btn-xs" href="#" download>Tải xuống</a>

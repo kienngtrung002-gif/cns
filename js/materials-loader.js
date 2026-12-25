@@ -1,7 +1,5 @@
 /**
  * BỘ TỰ ĐỘNG NẠP TÀI LIỆU TỪ THƯ MỤC tai-lieu-hoc-tap/
- * Kết nối với bộ Trình đọc mã nguồn mở 100% (PDF.js, Mammoth.js, JSZip PPTX/ZIP,
- * SheetJS CE, Marked.js, Highlight.js, HTML5 Media).
  */
 (function () {
   const CFG = window.PORTFOLIO_CONFIG || {};
@@ -329,7 +327,7 @@
             <strong>Phụ lục minh chứng — <code>${ROOT_FOLDER}/${folderName}/</code></strong>
             <span class="file-count">0 tệp</span>
           </div>
-          <p class="empty-state" style="margin:0;">Chưa có tư liệu đính kèm. Khi mình tải ảnh hoặc tệp PDF/DOCX/PPTX/XLSX/MD vào thư mục <code>${ROOT_FOLDER}/${folderName}/</code> trên GitHub, trang sẽ tự động hiển thị kèm trình đọc mã nguồn mở ngay tại đây.</p>
+          <p class="empty-state" style="margin:0;">Chưa có tư liệu đính kèm trong thư mục <code>${ROOT_FOLDER}/${folderName}/</code>.</p>
         `;
         return;
       }
