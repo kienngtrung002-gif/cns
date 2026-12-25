@@ -172,11 +172,13 @@
       dialog.classList.remove("fullscreen");
       fsBtn.textContent = "⛶ Toàn màn hình";
       document.getElementById("previewModalBody").innerHTML = "";
+      document.body.style.overflow = "";
     };
 
     fsBtn.addEventListener("click", () => {
       const isFs = dialog.classList.toggle("fullscreen");
       fsBtn.textContent = isFs ? "🗗 Thu gọn" : "⛶ Toàn màn hình";
+      document.body.style.overflow = isFs ? "hidden" : "";
     });
 
     document.getElementById("previewCloseBtn").addEventListener("click", closeModal);
@@ -203,6 +205,7 @@
 
     bodyEl.innerHTML = "";
     modal.classList.add("open");
+    document.body.style.overflow = "hidden";
 
     if (window.DocViewer) {
       window.DocViewer.renderInto(bodyEl, {

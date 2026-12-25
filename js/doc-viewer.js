@@ -297,6 +297,18 @@
       }
     });
 
+    let resizeTimer = 0;
+    if ("ResizeObserver" in window) {
+      const resizeObserver = new ResizeObserver(() => {
+        window.clearTimeout(resizeTimer);
+        resizeTimer = window.setTimeout(() => {
+          if (pdfDoc && !viewAll) fitToWidth();
+        }, 120);
+      });
+      resizeObserver.observe(stage);
+      container.addEventListener("DOMNodeRemoved", () => resizeObserver.disconnect());
+    }
+
     try {
       await loadScript(LIBS.pdfjs);
       if (!window.pdfjsLib) throw new Error("Không thể nạp PDF.js");
