@@ -1,7 +1,7 @@
 /**
  * BỘ TỰ ĐỘNG NẠP TÀI LIỆU TỪ THƯ MỤC tai-lieu-hoc-tap/
- * Tầng 1: Đọc chỉ mục tĩnh `data/materials.json` (tự tạo bởi GitHub Actions).
- * Tầng 2: Tự động đồng bộ qua GitHub Contents API (cache 10 phút) khi chạy trên GitHub Pages.
+ * Kết nối với bộ Trình đọc mã nguồn mở 100% (PDF.js, Mammoth.js, JSZip PPTX/ZIP,
+ * SheetJS CE, Marked.js, Highlight.js, HTML5 Media).
  */
 (function () {
   const CFG = window.PORTFOLIO_CONFIG || {};
@@ -43,12 +43,20 @@
   }
 
   function getFileType(name) {
+    if (window.DocViewer && window.DocViewer.detectType) {
+      return window.DocViewer.detectType(name, "auto");
+    }
     const ext = getFileExt(name);
     if (["png", "jpg", "jpeg", "webp", "gif", "svg"].includes(ext)) return "image";
     if (ext === "pdf") return "pdf";
     if (["mp4", "webm", "mov"].includes(ext)) return "video";
-    if (["doc", "docx", "ppt", "pptx", "xls", "xlsx"].includes(ext)) return "office";
-    if (["txt", "md", "csv", "json"].includes(ext)) return "text";
+    if (["mp3", "wav", "ogg", "m4a"].includes(ext)) return "audio";
+    if (ext === "docx") return "docx";
+    if (ext === "pptx") return "pptx";
+    if (["xlsx", "xls", "csv", "ods"].includes(ext)) return "sheet";
+    if (["md", "markdown"].includes(ext)) return "markdown";
+    if (ext === "zip") return "zip";
+    if (["txt", "json", "js", "css", "html", "py", "yml", "yaml"].includes(ext)) return "text";
     return "other";
   }
 
@@ -62,16 +70,6 @@
     if (bytes < 1024) return bytes + " B";
     if (bytes < 1024 * 1024) return (bytes / 1024).toFixed(1) + " KB";
     return (bytes / (1024 * 1024)).toFixed(2) + " MB";
-  }
-
-  function buildViewUrl(file) {
-    const rel = encodeRelativePath(file.path);
-    const type = getFileType(file.name);
-    if (type === "office" && window.location.protocol.startsWith("http")) {
-      const absUrl = new URL(rel, window.location.href).href;
-      return `https://view.officeapps.live.com/op/view.aspx?src=${encodeURIComponent(absUrl)}`;
-    }
-    return rel;
   }
 
   async function loadFromStaticJson() {
@@ -158,42 +156,94 @@
   }
 
   function renderFileRow(file) {
-    const viewUrl = buildViewUrl(file);
-    const downloadUrl = encodeRelativePath(file.path);
+    const fileUrl = encodeRelativePath(file.path);
     const type = getFileType(file.name);
-    const canModal = ["image", "pdf", "video", "office", "text"].includes(type);
+    const canRead = ["pdf", "docx", "pptx", "sheet", "markdown", "text", "zip", "image", "video", "audio", "legacy-office"].includes(type);
+    const canInline = ["pdf", "docx", "pptx", "sheet", "markdown", "text", "zip", "audio", "video"].includes(type);
     const safeName = file.name.replace(/"/g, "&quot;");
 
-    const previewBtn = canModal
-      ? `<button type="button" class="btn-xs btn-xs-primary" data-preview-title="${safeName}" data-preview-url="${viewUrl}" data-preview-type="${type}">Xem tài liệu</button>`
-      : `<a class="btn-xs btn-xs-primary" href="${viewUrl}" target="_blank" rel="noopener">Mở</a>`;
+    const readBtn = canRead
+      ? `<button type="button" class="btn-xs btn-xs-primary" data-preview-title="${safeName}" data-preview-url="${fileUrl}" data-preview-type="${type}">Mở trình đọc</button>`
+      : `<a class="btn-xs btn-xs-primary" href="${fileUrl}" target="_blank" rel="noopener">Mở</a>`;
+
+    const inlineBtn = canInline
+      ? `<button type="button" class="btn-xs" data-inline-title="${safeName}" data-inline-url="${fileUrl}" data-inline-type="${type}">Đọc tại chỗ ▾</button>`
+      : "";
 
     return `
-      <li class="file-item">
-        <div class="file-info">
-          ${getFileBadge(file.name)}
-          <span class="file-name">${file.name}</span>
-          ${file.size ? `<span class="file-meta">${formatSize(file.size)}</span>` : ""}
+      <li class="file-item-wrap">
+        <div class="file-item">
+          <div class="file-info">
+            ${getFileBadge(file.name)}
+            <span class="file-name">${file.name}</span>
+            ${file.size ? `<span class="file-meta">${formatSize(file.size)}</span>` : ""}
+          </div>
+          <div class="file-actions">
+            ${readBtn}
+            ${inlineBtn}
+            <a class="btn-xs" href="${fileUrl}" download="${safeName}">Tải xuống</a>
+          </div>
         </div>
-        <div class="file-actions">
-          ${previewBtn}
-          <a class="btn-xs" href="${downloadUrl}" download="${safeName}">Tải xuống</a>
-        </div>
+        <div class="inline-reader-drawer" hidden></div>
       </li>
     `;
   }
 
   function attachPreviewListeners(container) {
+    if (container.dataset.readerBound === "1") return;
+    container.dataset.readerBound = "1";
+
     container.addEventListener("click", (e) => {
-      const btn = e.target.closest("[data-preview-url]");
-      if (!btn) return;
-      const title = btn.getAttribute("data-preview-title");
-      const url = btn.getAttribute("data-preview-url");
-      const type = btn.getAttribute("data-preview-type");
-      if (window.openPreviewModal) {
-        window.openPreviewModal(title, url, type);
-      } else {
-        window.open(url, "_blank", "noopener");
+      const modalBtn = e.target.closest("[data-preview-url]");
+      if (modalBtn) {
+        const title = modalBtn.getAttribute("data-preview-title");
+        const url = modalBtn.getAttribute("data-preview-url");
+        const type = modalBtn.getAttribute("data-preview-type");
+        if (window.openPreviewModal) {
+          window.openPreviewModal(title, url, type);
+        } else {
+          window.open(url, "_blank", "noopener");
+        }
+        return;
+      }
+
+      const inlineBtn = e.target.closest("[data-inline-url]");
+      if (inlineBtn) {
+        const wrap = inlineBtn.closest(".file-item-wrap");
+        const drawer = wrap ? wrap.querySelector(".inline-reader-drawer") : null;
+        if (!drawer) return;
+
+        const isHidden = drawer.hasAttribute("hidden");
+        if (!isHidden) {
+          drawer.setAttribute("hidden", "");
+          drawer.innerHTML = "";
+          inlineBtn.textContent = "Đọc tại chỗ ▾";
+          return;
+        }
+
+        drawer.removeAttribute("hidden");
+        inlineBtn.textContent = "Thu gọn ▴";
+        const title = inlineBtn.getAttribute("data-inline-title");
+        const url = inlineBtn.getAttribute("data-inline-url");
+        const type = inlineBtn.getAttribute("data-inline-type");
+
+        if (window.DocViewer) {
+          window.DocViewer.renderInto(drawer, { title, url, type });
+        } else {
+          drawer.innerHTML = `<iframe class="reader-iframe" src="${url}" title="${title}"></iframe>`;
+        }
+      }
+    });
+  }
+
+  function initLocalReaderTool() {
+    const fileInput = document.getElementById("localDocInput");
+    if (!fileInput) return;
+    fileInput.addEventListener("change", (e) => {
+      const file = e.target.files && e.target.files[0];
+      if (file && window.DocViewer) {
+        window.DocViewer.openLocalFile(file);
+        fileInput.value = "";
       }
     });
   }
@@ -291,7 +341,7 @@
             <strong>Phụ lục minh chứng — <code>${ROOT_FOLDER}/${folderName}/</code></strong>
             <span class="file-count">0 tệp</span>
           </div>
-          <p class="empty-state" style="margin:0;">Chưa có tư liệu đính kèm. Tải ảnh chụp màn hình hoặc tệp PDF/DOCX vào thư mục <code>${ROOT_FOLDER}/${folderName}/</code> trên GitHub để trang tự động hiển thị tại đây.</p>
+          <p class="empty-state" style="margin:0;">Chưa có tư liệu đính kèm. Khi mình tải ảnh hoặc tệp PDF/DOCX/PPTX/XLSX/MD vào thư mục <code>${ROOT_FOLDER}/${folderName}/</code> trên GitHub, trang sẽ tự động hiển thị kèm trình đọc mã nguồn mở ngay tại đây.</p>
         `;
         return;
       }
@@ -328,6 +378,7 @@
   }
 
   document.addEventListener("DOMContentLoaded", () => {
+    initLocalReaderTool();
     initMaterialsLibrary();
     initTaskEmbeddedFolders();
   });

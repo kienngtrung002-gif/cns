@@ -1,18 +1,20 @@
 /**
- * TRÌNH ĐỌC TÀI LIỆU ĐA ĐỊNH DẠNG (EDITORIAL DOCUMENT READER)
+ * TRÌNH ĐỌC TÀI LIỆU MÃ NGUỒN MỞ 100% (OPEN-SOURCE CLIENT-SIDE READER)
  * ---------------------------------------------------------------------------
- * Hỗ trợ tự động nạp thư viện theo nhu cầu (lazy-load, không làm chậm trang):
- * - PDF (.pdf)          : PDF.js (chuyển trang, cuộn liên tục, phóng to/thu nhỏ, dự phòng Native/Google)
- * - Word (.docx)        : Mammoth.js đọc trực tiếp + chuyển đổi Office Online / Google Viewer
- * - Office (.doc, .ppt*): Office Online Viewer + Google Docs Viewer
- * - Bảng tính (.xlsx,.xls,.csv): SheetJS hiển thị bảng Booktabs đa sheet + tìm kiếm dòng
- * - Markdown (.md)      : Marked.js + DOMPurify (chuyển đổi Bản trình bày / Mã nguồn)
- * - Văn bản & Mã nguồn  : .txt, .json, .js, .css, .html, .py, .xml, .yml (định dạng JSON, sao chép)
- * - Hình ảnh            : Lightbox có phóng to, thu nhỏ, xoay 90°
- * - Video & Âm thanh    : Trình phát HTML5 có điều chỉnh tốc độ (0.75x - 2x)
+ * Toàn bộ tài liệu được xử lý trực tiếp trên trình duyệt bằng các thư viện
+ * mã nguồn mở (lazy-load theo nhu cầu, không gửi tệp qua máy chủ độc quyền):
+ * - PDF (.pdf)          : Mozilla PDF.js (Apache-2.0) + Dự phòng trình duyệt gốc
+ * - Word (.docx)        : Mammoth.js (BSD-2-Clause) + DOMPurify (Apache-2.0)
+ * - Slide (.pptx)       : JSZip (MIT) + XML Parser đọc trực tiếp từng slide, hình ảnh & ghi chú
+ * - Bảng tính (.xlsx,.xls,.csv,.ods): SheetJS Community Edition (Apache-2.0)
+ * - Markdown (.md)      : Marked.js (MIT) + DOMPurify + Highlight.js (BSD-3-Clause)
+ * - Mã nguồn & Văn bản  : Highlight.js (BSD-3-Clause) tô màu cú pháp + sao chép
+ * - Tệp nén (.zip)      : JSZip (MIT) duyệt cây thư mục và đọc xem trước tệp bên trong
+ * - Ảnh, Video & Audio  : Chuẩn Web mở (HTML5 Lightbox xoay/zoom & phát đa tốc độ)
  */
 (function () {
   const loadedScripts = {};
+  const loadedStyles = {};
 
   function loadScript(urls) {
     const key = urls[0];
@@ -22,7 +24,7 @@
       let idx = 0;
       function tryNext() {
         if (idx >= urls.length) {
-          reject(new Error("Không thể tải thư viện đọc tài liệu từ CDN."));
+          reject(new Error("Không thể nạp thư viện mã nguồn mở từ CDN."));
           return;
         }
         const script = document.createElement("script");
@@ -38,6 +40,15 @@
       tryNext();
     });
     return loadedScripts[key];
+  }
+
+  function loadStyle(url) {
+    if (loadedStyles[url]) return;
+    loadedStyles[url] = true;
+    const link = document.createElement("link");
+    link.rel = "stylesheet";
+    link.href = url;
+    document.head.appendChild(link);
   }
 
   const LIBS = {
@@ -61,7 +72,16 @@
     xlsx: [
       "https://cdn.jsdelivr.net/npm/xlsx@0.18.5/dist/xlsx.full.min.js",
       "https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js"
-    ]
+    ],
+    jszip: [
+      "https://cdn.jsdelivr.net/npm/jszip@3.10.1/dist/jszip.min.js",
+      "https://cdnjs.cloudflare.com/ajax/libs/jszip/3.10.1/jszip.min.js"
+    ],
+    hljs: [
+      "https://cdn.jsdelivr.net/npm/@highlightjs/cdn-assets@11.9.0/highlight.min.js",
+      "https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/highlight.min.js"
+    ],
+    hljsCss: "https://cdn.jsdelivr.net/npm/@highlightjs/cdn-assets@11.9.0/styles/github.min.css"
   };
 
   function escapeHtml(str) {
@@ -87,10 +107,20 @@
     if (["mp4", "webm", "mov", "ogv"].includes(ext)) return "video";
     if (["mp3", "wav", "ogg", "m4a", "aac"].includes(ext)) return "audio";
     if (ext === "docx") return "docx";
-    if (["xlsx", "xls", "csv"].includes(ext)) return "sheet";
-    if (["doc", "ppt", "pptx"].includes(ext)) return "office";
+    if (ext === "pptx") return "pptx";
+    if (["xlsx", "xls", "csv", "ods"].includes(ext)) return "sheet";
     if (["md", "markdown"].includes(ext)) return "markdown";
-    if (["txt", "json", "js", "css", "html", "htm", "py", "xml", "yml", "yaml", "sql", "log"].includes(ext)) return "text";
+    if (ext === "zip") return "zip";
+    if (["doc", "ppt"].includes(ext)) return "legacy-office";
+    if (
+      [
+        "txt", "json", "js", "ts", "jsx", "tsx", "css", "scss", "html", "htm",
+        "py", "java", "c", "cpp", "h", "cs", "go", "rs", "php", "rb", "sh",
+        "xml", "yml", "yaml", "sql", "log", "ini", "toml"
+      ].includes(ext)
+    ) {
+      return "text";
+    }
     return "other";
   }
 
@@ -123,14 +153,13 @@
     return html;
   }
 
-  /* =========================================================================
-     1. TRÌNH ĐỌC PDF (PDF.js + Dự phòng trình duyệt / Google Docs)
-     ========================================================================= */
+  /* 1. PDF — Mozilla PDF.js (Apache-2.0) + Trình duyệt gốc */
   async function renderPdf(container, source) {
     container.innerHTML = `
       <div class="doc-reader">
         <div class="reader-toolbar">
           <div class="reader-group">
+            <span class="reader-badge">PDF.js • Mã nguồn mở</span>
             <button type="button" class="btn-xs" data-act="prev" title="Trang trước">◀ Trước</button>
             <span class="reader-page-box">
               Trang <input type="number" class="reader-page-input" data-act="page-input" min="1" value="1"> / <span data-role="page-count">…</span>
@@ -142,18 +171,15 @@
             <span class="reader-zoom-label" data-role="zoom-label">100%</span>
             <button type="button" class="btn-xs" data-act="zoom-in" title="Phóng to">+</button>
             <button type="button" class="btn-xs" data-act="fit" title="Vừa khung">Vừa khung</button>
-          </div>
-          <div class="reader-group">
             <button type="button" class="btn-xs" data-act="mode-toggle" title="Đổi chế độ xem">Cuộn tất cả</button>
-            <select class="reader-select" data-act="engine-select" aria-label="Chọn bộ đọc PDF">
-              <option value="pdfjs">Trình đọc PDF.js</option>
-              <option value="native">Trình duyệt gốc</option>
-              <option value="google">Google Docs Viewer</option>
+            <select class="reader-select" data-act="engine-select" aria-label="Chọn chế độ đọc PDF">
+              <option value="pdfjs">PDF.js (Mozilla)</option>
+              <option value="native">Khung PDF trình duyệt</option>
             </select>
           </div>
         </div>
         <div class="reader-stage pdf-stage" data-role="stage">
-          <div class="reader-loading">Đang khởi tạo trình đọc PDF.js và nạp tài liệu...</div>
+          <div class="reader-loading">Đang khởi tạo trình đọc mã nguồn mở PDF.js...</div>
         </div>
       </div>
     `;
@@ -174,23 +200,13 @@
     function showNativeFallback(notice) {
       const absUrl = source.url ? toAbsoluteUrl(source.url) : "";
       if (!absUrl) {
-        stage.innerHTML = `<div class="reader-notice">Không có đường dẫn để mở trình duyệt gốc.</div>`;
+        stage.innerHTML = `<div class="reader-notice">Không có đường dẫn để mở bằng trình duyệt gốc.</div>`;
         return;
       }
       stage.innerHTML = `
         ${notice ? `<div class="reader-notice">${notice}</div>` : ""}
         <iframe class="reader-iframe" src="${absUrl}" title="${escapeHtml(source.title)}"></iframe>
       `;
-    }
-
-    function showGoogleFallback() {
-      if (!source.url || !window.location.protocol.startsWith("http")) {
-        stage.innerHTML = `<div class="reader-notice">Google Docs Viewer chỉ hoạt động khi trang đã xuất bản trên Internet (GitHub Pages / HTTPS). Vui lòng chuyển lại chế độ <strong>PDF.js</strong> hoặc <strong>Trình duyệt gốc</strong>.</div>`;
-        return;
-      }
-      const absUrl = toAbsoluteUrl(source.url);
-      const gUrl = `https://docs.google.com/gview?embedded=true&url=${encodeURIComponent(absUrl)}`;
-      stage.innerHTML = `<iframe class="reader-iframe" src="${gUrl}" title="${escapeHtml(source.title)}"></iframe>`;
     }
 
     async function renderSinglePage(num, token) {
@@ -258,16 +274,9 @@
         showNativeFallback("");
         return;
       }
-      if (engineSelect.value === "google") {
-        showGoogleFallback();
-        return;
-      }
       if (!pdfDoc) return;
-      if (viewAll) {
-        await renderAllPages(token);
-      } else {
-        await renderSinglePage(currentPage, token);
-      }
+      if (viewAll) await renderAllPages(token);
+      else await renderSinglePage(currentPage, token);
     }
 
     async function fitToWidth() {
@@ -297,8 +306,7 @@
 
     pageInput.addEventListener("change", () => {
       if (!pdfDoc) return;
-      const val = Math.max(1, Math.min(pdfDoc.numPages, parseInt(pageInput.value, 10) || 1));
-      currentPage = val;
+      currentPage = Math.max(1, Math.min(pdfDoc.numPages, parseInt(pageInput.value, 10) || 1));
       viewAll = false;
       modeBtn.textContent = "Cuộn tất cả";
       redraw();
@@ -324,7 +332,6 @@
 
     engineSelect.addEventListener("change", redraw);
 
-    // Khởi tạo PDF.js
     try {
       await loadScript(LIBS.pdfjs);
       if (!window.pdfjsLib) throw new Error("pdfjsLib không sẵn sàng");
@@ -337,7 +344,7 @@
       } else if (window.location.protocol === "file:") {
         engineSelect.value = "native";
         showNativeFallback(
-          "Đang mở bằng giao thức cục bộ <code>file://</code> — trình duyệt tự chuyển sang khung đọc PDF gốc. Khi triển khai lên <strong>GitHub Pages</strong> (hoặc dùng nút <em>Đọc thử tệp từ máy</em>), trình đọc PDF.js sẽ hoạt động đầy đủ."
+          "Đang mở trực tiếp từ ổ cứng (<code>file://</code>) nên trình duyệt chuyển sang khung đọc PDF gốc. Khi xuất bản lên <strong>GitHub Pages</strong> hoặc dùng nút <em>Mở đọc thử tệp từ máy tính</em>, PDF.js sẽ chạy đầy đủ."
         );
         return;
       } else {
@@ -351,138 +358,257 @@
     } catch (err) {
       engineSelect.value = "native";
       showNativeFallback(
-        `Không thể nạp PDF bằng PDF.js (${escapeHtml(err.message)}). Đã tự động chuyển sang trình đọc PDF mặc định của trình duyệt.`
+        `Không thể nạp PDF.js (${escapeHtml(err.message)}). Đã chuyển sang khung đọc PDF mặc định của trình duyệt.`
       );
     }
   }
 
-  /* =========================================================================
-     2. TRÌNH ĐỌC WORD (.docx) — Mammoth.js + Office Online / Google Viewer
-     ========================================================================= */
+  /* 2. Word (.docx) — Mammoth.js (BSD-2-Clause) + DOMPurify */
   async function renderDocx(container, source) {
     container.innerHTML = `
       <div class="doc-reader">
         <div class="reader-toolbar">
           <div class="reader-group">
-            <span class="reader-badge">Trình đọc Word (DOCX)</span>
+            <span class="reader-badge">Mammoth.js • DOCX mã nguồn mở</span>
           </div>
           <div class="reader-group">
-            <select class="reader-select" data-act="docx-engine" aria-label="Chọn chế độ đọc DOCX">
-              <option value="mammoth">Đọc trực tiếp (Mammoth)</option>
-              <option value="office">Microsoft Office Online</option>
-              <option value="google">Google Docs Viewer</option>
-            </select>
+            <button type="button" class="btn-xs btn-xs-primary" data-act="docx-html">Bản trình bày</button>
+            <button type="button" class="btn-xs" data-act="docx-text">Văn bản thuần</button>
+            <button type="button" class="btn-xs" data-act="copy">Sao chép chữ</button>
           </div>
         </div>
         <div class="reader-stage" data-role="stage">
-          <div class="reader-loading">Đang chuyển đổi tài liệu Word sang định dạng đọc trực tuyến...</div>
+          <div class="reader-loading">Đang phân tích tệp .docx trực tiếp trên trình duyệt bằng Mammoth.js...</div>
         </div>
       </div>
     `;
 
     const stage = container.querySelector('[data-role="stage"]');
-    const engineSelect = container.querySelector('[data-act="docx-engine"]');
+    const btnHtml = container.querySelector('[data-act="docx-html"]');
+    const btnText = container.querySelector('[data-act="docx-text"]');
+    const btnCopy = container.querySelector('[data-act="copy"]');
 
-    async function renderMammoth() {
-      stage.innerHTML = `<div class="reader-loading">Đang đọc nội dung tệp .docx...</div>`;
-      try {
-        await Promise.all([loadScript(LIBS.mammoth), loadScript(LIBS.purify).catch(() => {})]);
-        const arrayBuffer = await fetchArrayBuffer(source);
-        const result = await window.mammoth.convertToHtml({ arrayBuffer });
-        const clean = sanitizeHtml(result.value || "<p><em>Tệp không có nội dung văn bản.</em></p>");
-        stage.innerHTML = `<article class="editorial-doc-paper">${clean}</article>`;
-      } catch (err) {
-        stage.innerHTML = `
-          <div class="reader-notice">
-            Không thể phân tích trực tiếp tệp <code>.docx</code> (${escapeHtml(err.message)}).
-            Nếu bạn đang mở từ máy tính (<code>file://</code>), hãy dùng nút <strong>Đọc thử tệp từ máy</strong> hoặc đẩy lên GitHub Pages.
-          </div>
-        `;
+    try {
+      await Promise.all([loadScript(LIBS.mammoth), loadScript(LIBS.purify).catch(() => {})]);
+      const arrayBuffer = await fetchArrayBuffer(source);
+      const [htmlRes, rawRes] = await Promise.all([
+        window.mammoth.convertToHtml({ arrayBuffer }),
+        window.mammoth.extractRawText({ arrayBuffer })
+      ]);
+
+      const cleanHtml = sanitizeHtml(htmlRes.value || "<p><em>Tệp không có nội dung văn bản.</em></p>");
+      const plainText = rawRes.value || "";
+
+      function showHtml() {
+        btnHtml.classList.add("btn-xs-primary");
+        btnText.classList.remove("btn-xs-primary");
+        stage.innerHTML = `<article class="editorial-doc-paper">${cleanHtml}</article>`;
       }
-    }
 
-    function renderExternal(mode) {
-      if (!source.url || !window.location.protocol.startsWith("http")) {
-        stage.innerHTML = `<div class="reader-notice">Trình xem trực tuyến yêu cầu đường dẫn công khai (GitHub Pages / HTTPS). Vui lòng chọn chế độ <strong>Đọc trực tiếp (Mammoth)</strong>.</div>`;
-        return;
+      function showText() {
+        btnText.classList.add("btn-xs-primary");
+        btnHtml.classList.remove("btn-xs-primary");
+        stage.innerHTML = `<pre class="reader-code-view wrap-on"><code>${escapeHtml(plainText)}</code></pre>`;
       }
-      const absUrl = toAbsoluteUrl(source.url);
-      const viewerUrl =
-        mode === "office"
-          ? `https://view.officeapps.live.com/op/embed.aspx?src=${encodeURIComponent(absUrl)}`
-          : `https://docs.google.com/gview?embedded=true&url=${encodeURIComponent(absUrl)}`;
-      stage.innerHTML = `<iframe class="reader-iframe" src="${viewerUrl}" title="${escapeHtml(source.title)}"></iframe>`;
+
+      btnHtml.addEventListener("click", showHtml);
+      btnText.addEventListener("click", showText);
+      btnCopy.addEventListener("click", async () => {
+        try {
+          await navigator.clipboard.writeText(plainText);
+          btnCopy.textContent = "Đã sao chép ✓";
+          setTimeout(() => (btnCopy.textContent = "Sao chép chữ"), 1600);
+        } catch (_) {}
+      });
+
+      showHtml();
+    } catch (err) {
+      stage.innerHTML = `
+        <div class="reader-notice">
+          Không thể phân tích trực tiếp tệp <code>.docx</code> (${escapeHtml(err.message)}).
+          Nếu đang mở cục bộ bằng <code>file://</code>, hãy bấm <strong>Mở đọc thử tệp từ máy tính</strong> hoặc tải lên GitHub Pages.
+        </div>
+      `;
     }
-
-    engineSelect.addEventListener("change", () => {
-      if (engineSelect.value === "mammoth") renderMammoth();
-      else renderExternal(engineSelect.value);
-    });
-
-    await renderMammoth();
   }
 
-  /* =========================================================================
-     3. TRÌNH ĐỌC POWERPOINT & DOC CŨ (.pptx, .ppt, .doc)
-     ========================================================================= */
-  function renderOfficeExternal(container, source) {
+  /* 3. PowerPoint (.pptx) — JSZip (MIT) + XML Parser */
+  async function renderPptx(container, source) {
     container.innerHTML = `
       <div class="doc-reader">
         <div class="reader-toolbar">
           <div class="reader-group">
-            <span class="reader-badge">Trình xem Slide / Office</span>
+            <span class="reader-badge">JSZip • Đọc PPTX mã nguồn mở</span>
+            <button type="button" class="btn-xs" data-act="prev">◀ Slide trước</button>
+            <span class="reader-page-box">Slide <strong data-role="slide-num">1</strong> / <span data-role="slide-total">…</span></span>
+            <button type="button" class="btn-xs" data-act="next">Slide sau ▶</button>
           </div>
           <div class="reader-group">
-            <select class="reader-select" data-act="office-engine" aria-label="Chọn bộ xem Office">
-              <option value="office">Microsoft Office Online</option>
-              <option value="google">Google Docs Viewer</option>
-            </select>
+            <button type="button" class="btn-xs" data-act="toggle-all">Xem tất cả slide</button>
           </div>
         </div>
-        <div class="reader-stage" data-role="stage"></div>
+        <div class="reader-stage" data-role="stage">
+          <div class="reader-loading">Đang giải nén và đọc các trang trình chiếu .pptx trực tiếp trên trình duyệt...</div>
+        </div>
       </div>
     `;
 
     const stage = container.querySelector('[data-role="stage"]');
-    const select = container.querySelector('[data-act="office-engine"]');
+    const numEl = container.querySelector('[data-role="slide-num"]');
+    const totalEl = container.querySelector('[data-role="slide-total"]');
+    const toggleAllBtn = container.querySelector('[data-act="toggle-all"]');
 
-    function draw() {
-      if (!source.url || !window.location.protocol.startsWith("http")) {
-        stage.innerHTML = `
-          <div class="reader-notice">
-            Tệp <code>${escapeHtml(source.title)}</code> cần được xuất bản trên <strong>GitHub Pages (HTTPS)</strong> để Microsoft Office Online hoặc Google Docs Viewer hiển thị trực tiếp. Bạn vẫn có thể bấm <strong>Tải xuống</strong> để mở trên máy.
-          </div>
-        `;
+    try {
+      await loadScript(LIBS.jszip);
+      const buf = await fetchArrayBuffer(source);
+      const zip = await window.JSZip.loadAsync(buf);
+
+      const slideFiles = Object.keys(zip.files)
+        .filter((k) => /^ppt\/slides\/slide\d+\.xml$/i.test(k))
+        .sort((a, b) => {
+          const na = parseInt(a.match(/slide(\d+)\.xml/i)[1], 10);
+          const nb = parseInt(b.match(/slide(\d+)\.xml/i)[1], 10);
+          return na - nb;
+        });
+
+      if (slideFiles.length === 0) {
+        stage.innerHTML = `<div class="reader-notice">Không tìm thấy trang trình chiếu nào trong tệp <code>.pptx</code>.</div>`;
         return;
       }
-      const absUrl = toAbsoluteUrl(source.url);
-      const url =
-        select.value === "office"
-          ? `https://view.officeapps.live.com/op/embed.aspx?src=${encodeURIComponent(absUrl)}`
-          : `https://docs.google.com/gview?embedded=true&url=${encodeURIComponent(absUrl)}`;
-      stage.innerHTML = `<iframe class="reader-iframe" src="${url}" title="${escapeHtml(source.title)}"></iframe>`;
-    }
 
-    select.addEventListener("change", draw);
-    draw();
+      const parser = new DOMParser();
+      const slides = [];
+
+      for (let i = 0; i < slideFiles.length; i++) {
+        const slidePath = slideFiles[i];
+        const xmlText = await zip.file(slidePath).async("string");
+        const doc = parser.parseFromString(xmlText, "application/xml");
+
+        const paragraphs = [];
+        const pNodes = doc.getElementsByTagNameNS("*", "p");
+        for (let p = 0; p < pNodes.length; p++) {
+          const tNodes = pNodes[p].getElementsByTagNameNS("*", "t");
+          let line = "";
+          for (let t = 0; t < tNodes.length; t++) {
+            line += tNodes[t].textContent || "";
+          }
+          if (line.trim()) paragraphs.push(line.trim());
+        }
+
+        const images = [];
+        const relPath = slidePath.replace("ppt/slides/", "ppt/slides/_rels/") + ".rels";
+        if (zip.file(relPath)) {
+          const relXml = await zip.file(relPath).async("string");
+          const relDoc = parser.parseFromString(relXml, "application/xml");
+          const rels = relDoc.getElementsByTagName("Relationship");
+          for (let r = 0; r < rels.length; r++) {
+            const target = rels[r].getAttribute("Target") || "";
+            if (/\.(png|jpe?g|gif|webp|svg)$/i.test(target)) {
+              const normalized = "ppt/" + target.replace(/^(\.\.\/)+/, "");
+              if (zip.file(normalized)) {
+                const ext = getExt(normalized);
+                const mime = ext === "svg" ? "image/svg+xml" : ext === "png" ? "image/png" : "image/jpeg";
+                const b64 = await zip.file(normalized).async("base64");
+                images.push(`data:${mime};base64,${b64}`);
+              }
+            }
+          }
+        }
+
+        let notes = "";
+        const slideIndexNum = slidePath.match(/slide(\d+)\.xml/i)[1];
+        const notesPath = `ppt/notesSlides/notesSlide${slideIndexNum}.xml`;
+        if (zip.file(notesPath)) {
+          const nXml = await zip.file(notesPath).async("string");
+          const nDoc = parser.parseFromString(nXml, "application/xml");
+          notes = Array.from(nDoc.getElementsByTagNameNS("*", "t"))
+            .map((el) => el.textContent)
+            .join(" ")
+            .trim();
+        }
+
+        slides.push({ index: i + 1, paragraphs, images, notes });
+      }
+
+      totalEl.textContent = String(slides.length);
+      let current = 0;
+      let showAll = false;
+
+      function slideCardHtml(s) {
+        const title = s.paragraphs[0] || `Slide ${s.index}`;
+        const body = s.paragraphs.slice(1);
+        const bodyHtml = body.length
+          ? `<ul class="pptx-points">${body.map((line) => `<li>${escapeHtml(line)}</li>`).join("")}</ul>`
+          : "";
+        const imgsHtml = s.images.length
+          ? `<div class="pptx-images">${s.images.map((src) => `<img src="${src}" alt="Hình ảnh trong Slide ${s.index}">`).join("")}</div>`
+          : "";
+        const notesHtml = s.notes
+          ? `<div class="pptx-notes"><strong>Ghi chú diễn giả:</strong> ${escapeHtml(s.notes)}</div>`
+          : "";
+
+        return `
+          <section class="pptx-slide-card">
+            <div class="pptx-slide-meta">Slide ${s.index} / ${slides.length}</div>
+            <h3 class="pptx-slide-title">${escapeHtml(title)}</h3>
+            ${bodyHtml}
+            ${imgsHtml}
+            ${notesHtml}
+          </section>
+        `;
+      }
+
+      function draw() {
+        numEl.textContent = String(current + 1);
+        if (showAll) {
+          stage.innerHTML = `<div class="pptx-stack">${slides.map(slideCardHtml).join("")}</div>`;
+        } else {
+          stage.innerHTML = `<div class="pptx-stack">${slideCardHtml(slides[current])}</div>`;
+        }
+      }
+
+      container.querySelector('[data-act="prev"]').addEventListener("click", () => {
+        if (current <= 0) return;
+        showAll = false;
+        toggleAllBtn.textContent = "Xem tất cả slide";
+        current--;
+        draw();
+      });
+
+      container.querySelector('[data-act="next"]').addEventListener("click", () => {
+        if (current >= slides.length - 1) return;
+        showAll = false;
+        toggleAllBtn.textContent = "Xem tất cả slide";
+        current++;
+        draw();
+      });
+
+      toggleAllBtn.addEventListener("click", () => {
+        showAll = !showAll;
+        toggleAllBtn.textContent = showAll ? "Xem từng slide" : "Xem tất cả slide";
+        draw();
+      });
+
+      draw();
+    } catch (err) {
+      stage.innerHTML = `<div class="reader-notice">Không thể đọc tệp <code>.pptx</code> (${escapeHtml(err.message)}). Bạn vẫn có thể bấm <strong>Tải xuống</strong> để mở bằng LibreOffice Impress.</div>`;
+    }
   }
 
-  /* =========================================================================
-     4. TRÌNH ĐỌC BẢNG TÍNH EXCEL & CSV (.xlsx, .xls, .csv) — SheetJS
-     ========================================================================= */
+  /* 4. Bảng tính (.xlsx, .xls, .csv, .ods) — SheetJS CE (Apache-2.0) */
   async function renderSheet(container, source) {
     container.innerHTML = `
       <div class="doc-reader">
         <div class="reader-toolbar">
           <div class="reader-group" data-role="sheet-tabs">
-            <span class="reader-badge">Bảng tính (Excel / CSV)</span>
+            <span class="reader-badge">SheetJS CE • Mã nguồn mở</span>
           </div>
           <div class="reader-group">
             <input type="search" class="reader-search" data-act="sheet-search" placeholder="Lọc nhanh dòng trong bảng...">
           </div>
         </div>
         <div class="reader-stage" data-role="stage">
-          <div class="reader-loading">Đang nạp trình đọc bảng tính SheetJS...</div>
+          <div class="reader-loading">Đang nạp trình đọc bảng tính mã nguồn mở SheetJS...</div>
         </div>
       </div>
     `;
@@ -559,19 +685,17 @@
       searchInput.addEventListener("input", () => renderSheetTable(activeSheet));
       renderSheetTable(activeSheet);
     } catch (err) {
-      stage.innerHTML = `<div class="reader-notice">Không thể đọc bảng tính (${escapeHtml(err.message)}). Vui lòng tải xuống tệp hoặc mở trên GitHub Pages.</div>`;
+      stage.innerHTML = `<div class="reader-notice">Không thể đọc bảng tính (${escapeHtml(err.message)}). Bạn vẫn có thể tải tệp xuống để mở bằng LibreOffice Calc.</div>`;
     }
   }
 
-  /* =========================================================================
-     5. TRÌNH ĐỌC MARKDOWN (.md) — Marked.js + DOMPurify
-     ========================================================================= */
+  /* 5. Markdown (.md) — Marked.js (MIT) + DOMPurify + Highlight.js */
   async function renderMarkdown(container, source) {
     container.innerHTML = `
       <div class="doc-reader">
         <div class="reader-toolbar">
           <div class="reader-group">
-            <span class="reader-badge">Tài liệu Markdown</span>
+            <span class="reader-badge">Marked.js • Markdown mã nguồn mở</span>
           </div>
           <div class="reader-group">
             <button type="button" class="btn-xs btn-xs-primary" data-act="md-rendered">Bản trình bày</button>
@@ -591,10 +715,12 @@
     const btnCopy = container.querySelector('[data-act="copy"]');
 
     try {
+      loadStyle(LIBS.hljsCss);
       const [rawText] = await Promise.all([
         fetchText(source),
         loadScript(LIBS.marked),
-        loadScript(LIBS.purify).catch(() => {})
+        loadScript(LIBS.purify).catch(() => {}),
+        loadScript(LIBS.hljs).catch(() => {})
       ]);
 
       function showRendered() {
@@ -602,12 +728,15 @@
         btnRaw.classList.remove("btn-xs-primary");
         const html = window.marked ? window.marked.parse(rawText) : `<pre>${escapeHtml(rawText)}</pre>`;
         stage.innerHTML = `<article class="editorial-doc-paper">${sanitizeHtml(html)}</article>`;
+        if (window.hljs) {
+          stage.querySelectorAll("pre code").forEach((block) => window.hljs.highlightElement(block));
+        }
       }
 
       function showRaw() {
         btnRaw.classList.add("btn-xs-primary");
         btnRendered.classList.remove("btn-xs-primary");
-        stage.innerHTML = `<pre class="reader-code-view"><code>${escapeHtml(rawText)}</code></pre>`;
+        stage.innerHTML = `<pre class="reader-code-view wrap-on"><code>${escapeHtml(rawText)}</code></pre>`;
       }
 
       btnRendered.addEventListener("click", showRendered);
@@ -626,15 +755,14 @@
     }
   }
 
-  /* =========================================================================
-     6. TRÌNH ĐỌC VĂN BẢN & MÃ NGUỒN (.txt, .json, .js, .py, .html...)
-     ========================================================================= */
+  /* 6. Mã nguồn & Văn bản — Highlight.js (BSD-3-Clause) */
   async function renderText(container, source) {
+    const ext = getExt(source.title).toUpperCase() || "TXT";
     container.innerHTML = `
       <div class="doc-reader">
         <div class="reader-toolbar">
           <div class="reader-group">
-            <span class="reader-badge">Văn bản / Mã nguồn (${escapeHtml(getExt(source.title).toUpperCase() || "TXT")})</span>
+            <span class="reader-badge">Highlight.js • Mã nguồn (${escapeHtml(ext)})</span>
           </div>
           <div class="reader-group">
             <button type="button" class="btn-xs" data-act="wrap">Ngắt dòng: Bật</button>
@@ -642,7 +770,7 @@
           </div>
         </div>
         <div class="reader-stage" data-role="stage">
-          <div class="reader-loading">Đang nạp nội dung văn bản...</div>
+          <div class="reader-loading">Đang nạp nội dung văn bản / mã nguồn...</div>
         </div>
       </div>
     `;
@@ -653,15 +781,24 @@
     let wrapOn = true;
 
     try {
-      let text = await fetchText(source);
+      loadStyle(LIBS.hljsCss);
+      const [raw] = await Promise.all([fetchText(source), loadScript(LIBS.hljs).catch(() => {})]);
+      let text = raw;
       if (getExt(source.title) === "json") {
         try {
           text = JSON.stringify(JSON.parse(text), null, 2);
         } catch (_) {}
       }
 
-      stage.innerHTML = `<pre class="reader-code-view wrap-on"><code>${escapeHtml(text)}</code></pre>`;
+      stage.innerHTML = `<pre class="reader-code-view wrap-on"><code class="language-${escapeHtml(getExt(source.title) || "plaintext")}">${escapeHtml(text)}</code></pre>`;
       const pre = stage.querySelector("pre");
+      const codeEl = stage.querySelector("code");
+
+      if (window.hljs && getExt(source.title) !== "txt" && getExt(source.title) !== "log") {
+        try {
+          window.hljs.highlightElement(codeEl);
+        } catch (_) {}
+      }
 
       wrapBtn.addEventListener("click", () => {
         wrapOn = !wrapOn;
@@ -681,9 +818,81 @@
     }
   }
 
-  /* =========================================================================
-     7. TRÌNH XEM HÌNH ẢNH (Phóng to / Thu nhỏ / Xoay)
-     ========================================================================= */
+  /* 7. Tệp nén (.zip) — JSZip (MIT) */
+  async function renderZip(container, source) {
+    container.innerHTML = `
+      <div class="doc-reader">
+        <div class="reader-toolbar">
+          <div class="reader-group">
+            <span class="reader-badge">JSZip • Trình duyệt tệp nén ZIP</span>
+          </div>
+          <div class="reader-group">
+            <span class="reader-page-box" data-role="zip-count">Đang đọc danh mục…</span>
+          </div>
+        </div>
+        <div class="reader-stage" data-role="stage">
+          <div class="reader-loading">Đang kiểm tra nội dung bên trong tệp nén .zip...</div>
+        </div>
+      </div>
+    `;
+
+    const stage = container.querySelector('[data-role="stage"]');
+    const countEl = container.querySelector('[data-role="zip-count"]');
+
+    try {
+      await loadScript(LIBS.jszip);
+      const buf = await fetchArrayBuffer(source);
+      const zip = await window.JSZip.loadAsync(buf);
+      const entries = Object.values(zip.files)
+        .filter((f) => !f.dir && !f.name.startsWith("__MACOSX/"))
+        .sort((a, b) => a.name.localeCompare(b.name));
+
+      countEl.textContent = `${entries.length} tệp bên trong`;
+
+      if (entries.length === 0) {
+        stage.innerHTML = `<div class="reader-notice">Tệp nén trống.</div>`;
+        return;
+      }
+
+      const listHtml = entries
+        .map((entry, idx) => {
+          const innerType = detectType(entry.name, "auto");
+          const previewable = ["pdf", "docx", "pptx", "sheet", "markdown", "text", "image"].includes(innerType);
+          return `
+            <li class="file-item">
+              <div class="file-info">
+                <span class="file-count">${escapeHtml(getExt(entry.name).toUpperCase() || "FILE")}</span>
+                <span class="file-name">${escapeHtml(entry.name)}</span>
+              </div>
+              <div class="file-actions">
+                ${previewable ? `<button type="button" class="btn-xs btn-xs-primary" data-zip-idx="${idx}">Đọc tệp này</button>` : ""}
+              </div>
+            </li>
+          `;
+        })
+        .join("");
+
+      stage.innerHTML = `<ul class="file-list" style="width:min(820px,100%);">${listHtml}</ul>`;
+
+      stage.addEventListener("click", async (e) => {
+        const btn = e.target.closest("[data-zip-idx]");
+        if (!btn) return;
+        const entry = entries[parseInt(btn.getAttribute("data-zip-idx"), 10)];
+        if (!entry) return;
+        const ab = await entry.async("arraybuffer");
+        const blob = new Blob([ab]);
+        const url = URL.createObjectURL(blob);
+        const innerType = detectType(entry.name, "auto");
+        if (window.openPreviewModal) {
+          window.openPreviewModal(entry.name.split("/").pop(), url, innerType, { arrayBuffer: ab });
+        }
+      });
+    } catch (err) {
+      stage.innerHTML = `<div class="reader-notice">Không thể đọc tệp nén ZIP (${escapeHtml(err.message)}).</div>`;
+    }
+  }
+
+  /* 8. Hình ảnh (Zoom & Xoay 90°) */
   function renderImage(container, source) {
     let zoom = 1;
     let rotate = 0;
@@ -735,19 +944,18 @@
     });
   }
 
-  /* =========================================================================
-     8. TRÌNH PHÁT VIDEO & ÂM THANH (Điều chỉnh tốc độ phát)
-     ========================================================================= */
+  /* 9. Video & Âm thanh (HTML5 Chuẩn mở) */
   function renderMedia(container, source, kind) {
-    const tag = kind === "video"
-      ? `<video class="reader-video" src="${source.url}" controls playsinline></video>`
-      : `<div class="reader-audio-box"><div class="reader-audio-title">${escapeHtml(source.title)}</div><audio class="reader-audio" src="${source.url}" controls></audio></div>`;
+    const tag =
+      kind === "video"
+        ? `<video class="reader-video" src="${source.url}" controls playsinline></video>`
+        : `<div class="reader-audio-box"><div class="reader-audio-title">${escapeHtml(source.title)}</div><audio class="reader-audio" src="${source.url}" controls></audio></div>`;
 
     container.innerHTML = `
       <div class="doc-reader">
         <div class="reader-toolbar">
           <div class="reader-group">
-            <span class="reader-badge">${kind === "video" ? "Trình phát Video" : "Trình phát Âm thanh"}</span>
+            <span class="reader-badge">${kind === "video" ? "HTML5 Video • Chuẩn mở" : "HTML5 Audio • Chuẩn mở"}</span>
           </div>
           <div class="reader-group">
             <label style="font-size:0.8rem;color:var(--text-muted);">Tốc độ:</label>
@@ -773,23 +981,32 @@
     }
   }
 
-  /* =========================================================================
-     API CÔNG KHAI: renderInto / openModal / openLocalFile / initInlineEmbeds
-     ========================================================================= */
   async function renderInto(container, source) {
     const type = detectType(source.title || source.url, source.type);
     if (type === "pdf") return renderPdf(container, source);
     if (type === "docx") return renderDocx(container, source);
-    if (type === "office") return renderOfficeExternal(container, source);
+    if (type === "pptx") return renderPptx(container, source);
     if (type === "sheet") return renderSheet(container, source);
     if (type === "markdown") return renderMarkdown(container, source);
     if (type === "text") return renderText(container, source);
+    if (type === "zip") return renderZip(container, source);
     if (type === "image") return renderImage(container, source);
     if (type === "video" || type === "audio") return renderMedia(container, source, type);
 
+    if (type === "legacy-office") {
+      container.innerHTML = `
+        <div class="reader-notice">
+          <strong>Định dạng nhị phân cũ (<code>.${escapeHtml(getExt(source.title))}</code>):</strong>
+          Để bảo đảm 100% mã nguồn mở và không gửi tệp lên máy chủ độc quyền bên ngoài, trình đọc hỗ trợ trực tiếp định dạng hiện đại <code>.docx</code>, <code>.pptx</code>, <code>.xlsx</code>, <code>.ods</code> và <code>.pdf</code>.
+          Bạn có thể bấm <strong>Tải xuống</strong> để mở bằng <strong>LibreOffice</strong> (mã nguồn mở) hoặc lưu lại sang <code>.docx</code> / <code>.pptx</code> / <code>.pdf</code>.
+        </div>
+      `;
+      return;
+    }
+
     container.innerHTML = `
       <div class="reader-notice">
-        Định dạng tệp <code>${escapeHtml(source.title)}</code> chưa hỗ trợ đọc trực tiếp trong trình duyệt. Vui lòng bấm <strong>Tải xuống</strong> hoặc <strong>Mở tab mới</strong>.
+        Định dạng tệp <code>${escapeHtml(source.title)}</code> chưa có bộ phân tích trực tiếp. Bạn có thể bấm <strong>Tải xuống</strong> hoặc <strong>Tab mới ↗</strong>.
       </div>
     `;
   }
