@@ -169,17 +169,51 @@
 
     const closeModal = () => {
       modal.classList.remove("open");
+      modal.classList.remove("pdf-reader-open");
       dialog.classList.remove("fullscreen");
       dialog.classList.remove("document-reader");
+      dialog.classList.remove("pdf-document-reader");
       fsBtn.textContent = "⛶ Toàn màn hình";
       document.getElementById("previewModalBody").innerHTML = "";
       document.body.style.overflow = "";
     };
 
-    fsBtn.addEventListener("click", () => {
-      const isFs = dialog.classList.toggle("fullscreen");
+    function updateFullscreenControls() {
+      const isFs = document.fullscreenElement === dialog || dialog.classList.contains("fullscreen");
       fsBtn.textContent = isFs ? "🗗 Thu gọn" : "⛶ Toàn màn hình";
-      document.body.style.overflow = isFs ? "hidden" : "";
+      const pdfFullscreenBtn = dialog.querySelector('[data-act="fullscreen"]');
+      if (pdfFullscreenBtn) {
+        pdfFullscreenBtn.setAttribute("aria-label", isFs ? "Thoát toàn màn hình" : "Toàn màn hình");
+        pdfFullscreenBtn.title = isFs ? "Thoát toàn màn hình" : "Toàn màn hình";
+      }
+    }
+
+    fsBtn.addEventListener("click", async () => {
+      if (dialog.classList.contains("fullscreen") && !document.fullscreenElement) {
+        dialog.classList.remove("fullscreen");
+        updateFullscreenControls();
+        return;
+      }
+      if (document.fullscreenElement === dialog) {
+        await document.exitFullscreen();
+        dialog.classList.remove("fullscreen");
+      } else if (dialog.requestFullscreen) {
+        try {
+          await dialog.requestFullscreen();
+          dialog.classList.add("fullscreen");
+        } catch (err) {
+          dialog.classList.add("fullscreen");
+          fsBtn.title = `Không thể bật toàn màn hình: ${err.message}`;
+          console.warn(fsBtn.title);
+        }
+      } else {
+        dialog.classList.toggle("fullscreen");
+      }
+      updateFullscreenControls();
+    });
+    document.addEventListener("fullscreenchange", () => {
+      if (document.fullscreenElement !== dialog) dialog.classList.remove("fullscreen");
+      updateFullscreenControls();
     });
 
     document.getElementById("previewCloseBtn").addEventListener("click", closeModal);
@@ -199,6 +233,7 @@
     const bodyEl = document.getElementById("previewModalBody");
     const openNew = document.getElementById("previewOpenNew");
     const downloadBtn = document.getElementById("previewDownloadBtn");
+    const isPdf = (type || "").toLowerCase() === "pdf" || /\.pdf(?:[?#]|$)/i.test(title || url);
 
     titleEl.textContent = title;
     openNew.href = url;
@@ -207,6 +242,8 @@
 
     bodyEl.innerHTML = "";
     dialog.classList.add("document-reader");
+    dialog.classList.toggle("pdf-document-reader", isPdf);
+    modal.classList.toggle("pdf-reader-open", isPdf);
     modal.classList.add("open");
     document.body.style.overflow = "hidden";
 

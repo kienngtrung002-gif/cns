@@ -144,41 +144,62 @@
   /* 1. PDF — Mozilla PDF.js với thanh điều khiển hoàn chỉnh */
   async function renderPdf(container, source) {
     container.innerHTML = `
-      <div class="doc-reader">
-        <div class="reader-toolbar">
-          <div class="reader-group">
-            <button type="button" class="btn-xs" data-act="prev" title="Trang trước (←)">← Trước</button>
-            <span class="reader-page-box">
-              Trang <input type="number" class="reader-page-input" data-act="page-input" min="1" value="1" aria-label="Số trang">
-              / <span data-role="page-count">…</span>
-            </span>
-            <button type="button" class="btn-xs" data-act="next" title="Trang sau (→)">Sau →</button>
+      <div class="pdf-reader-shell" data-reader-theme="light">
+        <button type="button" class="pdf-close-btn" data-act="close-reader" aria-label="Đóng trình đọc" title="Đóng">×</button>
+        <div class="pdf-stage" data-role="stage" tabindex="0"></div>
+        <div class="pdf-floating-toolbar" data-role="toolbar" aria-label="Điều khiển tài liệu PDF">
+          <div class="pdf-toolbar-group">
+            <button type="button" class="pdf-tool-btn" data-act="prev" title="Trang trước (←)" aria-label="Trang trước">←</button>
+            <label class="pdf-page-indicator">
+              <input type="number" data-act="page-input" min="1" value="1" aria-label="Số trang">
+              <span>/</span><span data-role="page-count">…</span>
+            </label>
+            <button type="button" class="pdf-tool-btn" data-act="next" title="Trang sau (→)" aria-label="Trang sau">→</button>
           </div>
-          <div class="reader-group">
-            <button type="button" class="btn-xs" data-act="zoom-out" title="Thu nhỏ (−)">−</button>
-            <span class="reader-zoom-label" data-role="zoom-label">100%</span>
-            <button type="button" class="btn-xs" data-act="zoom-in" title="Phóng to (+)">+</button>
-            <button type="button" class="btn-xs" data-act="fit">Vừa khung</button>
-            <button type="button" class="btn-xs" data-act="mode-toggle">Cuộn tất cả</button>
-            ${source.url ? `<a class="btn-xs" href="${escapeHtml(source.url)}" download>Tải PDF</a>` : ""}
+          <span class="pdf-toolbar-divider" aria-hidden="true"></span>
+          <div class="pdf-toolbar-group">
+            <button type="button" class="pdf-tool-btn" data-act="zoom-out" title="Thu nhỏ (−)" aria-label="Thu nhỏ">−</button>
+            <span class="pdf-zoom-label" data-role="zoom-label">100%</span>
+            <button type="button" class="pdf-tool-btn" data-act="zoom-in" title="Phóng to (+)" aria-label="Phóng to">+</button>
+            <button type="button" class="pdf-tool-btn pdf-tool-text" data-act="fit" title="Vừa khung">Vừa khung</button>
+            <button type="button" class="pdf-tool-btn pdf-tool-text" data-act="mode-toggle">Cuộn tất cả</button>
           </div>
-        </div>
-        <div class="reader-stage pdf-stage" data-role="stage" tabindex="0">
+          <span class="pdf-toolbar-divider" aria-hidden="true"></span>
+          <div class="pdf-toolbar-group">
+            <button type="button" class="pdf-tool-btn" data-act="theme-toggle" title="Đổi nền trình đọc" aria-label="Đổi nền trình đọc">◐</button>
+            ${source.url ? `<a class="pdf-tool-btn" href="${escapeHtml(source.url)}" download aria-label="Tải PDF" title="Tải xuống">↓</a>` : ""}
+            <button type="button" class="pdf-tool-btn" data-act="fullscreen" title="Toàn màn hình" aria-label="Toàn màn hình">⛶</button>
+          </div>
         </div>
       </div>
     `;
 
+    const shell = container.querySelector(".pdf-reader-shell");
+    const isModalReader = Boolean(container.closest(".modal-backdrop"));
     const stage = container.querySelector('[data-role="stage"]');
     const pageInput = container.querySelector('[data-act="page-input"]');
     const pageCountEl = container.querySelector('[data-role="page-count"]');
     const zoomLabel = container.querySelector('[data-role="zoom-label"]');
     const modeBtn = container.querySelector('[data-act="mode-toggle"]');
+    const toolbar = container.querySelector('[data-role="toolbar"]');
+    const closeBtn = container.querySelector('[data-act="close-reader"]');
+    const fullscreenBtn = container.querySelector('[data-act="fullscreen"]');
+    const prevBtn = container.querySelector('[data-act="prev"]');
+    const nextBtn = container.querySelector('[data-act="next"]');
+    let pageCount = 0;
     let pdfDoc = null;
     let currentPage = 1;
     let scale = 1;
     let fitScale = 1;
     let viewAll = false;
     let renderToken = 0;
+    let idleTimer = 0;
+
+    function updatePageControls() {
+      pageInput.value = String(currentPage);
+      prevBtn.disabled = currentPage <= 1;
+      nextBtn.disabled = currentPage >= pageCount;
+    }
 
     function showNativeFallback() {
       const absUrl = source.url ? toAbsoluteUrl(source.url) : "";
@@ -212,7 +233,7 @@
       stage.innerHTML = "";
       const canvas = await createCanvas(page, token);
       if (canvas) stage.appendChild(canvas);
-      pageInput.value = String(num);
+      updatePageControls();
       zoomLabel.textContent = `${Math.round((scale / fitScale) * 100)}%`;
     }
 
@@ -220,6 +241,7 @@
       if (!pdfDoc) return;
       stage.innerHTML = `<div class="pdf-pages-stack"></div>`;
       const stack = stage.querySelector(".pdf-pages-stack");
+      updatePageControls();
       zoomLabel.textContent = `${Math.round((scale / fitScale) * 100)}%`;
       for (let num = 1; num <= pdfDoc.numPages; num++) {
         if (token !== renderToken) return;
@@ -250,7 +272,7 @@
       if (!pdfDoc) return;
       const page = await pdfDoc.getPage(currentPage);
       const base = page.getViewport({ scale: 1 });
-      const available = Math.max(280, stage.clientWidth - 34);
+      const available = Math.max(280, stage.clientWidth - 64);
       fitScale = Math.max(0.5, Math.min(2.6, available / base.width));
       scale = fitScale;
       await redraw();
@@ -265,8 +287,8 @@
       stage.scrollTop = 0;
     }
 
-    container.querySelector('[data-act="prev"]').addEventListener("click", () => goToPage(currentPage - 1));
-    container.querySelector('[data-act="next"]').addEventListener("click", () => goToPage(currentPage + 1));
+    prevBtn.addEventListener("click", () => goToPage(currentPage - 1));
+    nextBtn.addEventListener("click", () => goToPage(currentPage + 1));
     pageInput.addEventListener("change", () => goToPage(parseInt(pageInput.value, 10) || 1));
     container.querySelector('[data-act="zoom-in"]').addEventListener("click", () => {
       scale = Math.min(4, +(scale + 0.2).toFixed(2));
@@ -283,6 +305,43 @@
       redraw();
       stage.scrollTop = 0;
     });
+
+    const themeBtn = container.querySelector('[data-act="theme-toggle"]');
+    themeBtn.addEventListener("click", () => {
+      shell.dataset.readerTheme = shell.dataset.readerTheme === "dark" ? "light" : "dark";
+      const isDark = shell.dataset.readerTheme === "dark";
+      themeBtn.title = isDark ? "Chuyển nền sáng" : "Chuyển nền tối";
+      themeBtn.setAttribute("aria-label", themeBtn.title);
+      themeBtn.setAttribute("aria-pressed", String(isDark));
+    });
+    if (isModalReader) {
+      fullscreenBtn.addEventListener("click", () => {
+        document.getElementById("previewFullscreenBtn")?.click();
+      });
+      closeBtn.addEventListener("click", () => {
+        document.getElementById("previewCloseBtn")?.click();
+      });
+    } else {
+      shell.classList.add("inline-pdf-reader");
+      closeBtn.hidden = true;
+      fullscreenBtn.hidden = true;
+    }
+
+    function resetToolbarIdle() {
+      toolbar.classList.remove("idle");
+      window.clearTimeout(idleTimer);
+      idleTimer = window.setTimeout(() => {
+        if (container.closest(".modal-backdrop")?.classList.contains("open")) {
+          toolbar.classList.add("idle");
+        }
+      }, 2200);
+    }
+
+    shell.addEventListener("pointermove", resetToolbarIdle);
+    shell.addEventListener("pointerdown", resetToolbarIdle);
+    shell.addEventListener("touchstart", resetToolbarIdle, { passive: true });
+    stage.addEventListener("scroll", resetToolbarIdle, { passive: true });
+    resetToolbarIdle();
 
     stage.addEventListener("keydown", (event) => {
       if (event.key === "ArrowLeft") goToPage(currentPage - 1);
@@ -320,7 +379,8 @@
         loadingTask = window.pdfjsLib.getDocument({ url: source.url });
       }
       pdfDoc = await loadingTask.promise;
-      pageCountEl.textContent = String(pdfDoc.numPages);
+      pageCount = pdfDoc.numPages;
+      pageCountEl.textContent = String(pageCount);
       pageInput.max = String(pdfDoc.numPages);
       await fitToWidth();
     } catch (err) {
