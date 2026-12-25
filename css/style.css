@@ -30,6 +30,26 @@
   --font-mono: "JetBrains Mono", ui-monospace, SFMono-Regular, Menlo, monospace;
 }
 
+[data-theme="dark"] {
+  --bg: #151311;
+  --surface: #1d1a17;
+  --surface-alt: #26221e;
+  --surface-tint: #1b2822;
+  --text: #efe9de;
+  --text-muted: #a89f93;
+  --border: #332e29;
+  --border-strong: #d6cbbd;
+  --primary: #6bbf96;
+  --primary-hover: #89d1ae;
+  --primary-soft: rgba(107, 191, 150, 0.13);
+  --accent: #e07a5f;
+  --accent-soft: rgba(224, 122, 95, 0.14);
+  --gold: #d4a373;
+  --gold-soft: rgba(212, 163, 115, 0.14);
+  --shadow-sm: 0 1px 2px rgba(0, 0, 0, 0.35);
+  --shadow-md: 0 12px 32px rgba(0, 0, 0, 0.42);
+}
+
 *, *::before, *::after {
   box-sizing: border-box;
 }
@@ -1218,6 +1238,13 @@ tr:last-child td {
   --botanical-rose: #b56576;
 }
 
+[data-theme="dark"] {
+  --botanical-green: #74c69d;
+  --botanical-sage: #95d5b2;
+  --botanical-gold: #ddb892;
+  --botanical-rose: #e5989b;
+}
+
 main {
   padding-bottom: 4.5rem;
   position: relative;
@@ -1451,4 +1478,9 @@ main {
   font-size: 0.88rem;
   color: var(--text-muted);
   font-style: italic;
+}
+
+[data-theme="dark"] .hljs {
+  background: var(--surface) !important;
+  color: var(--text) !important;
 }

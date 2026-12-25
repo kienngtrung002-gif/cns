@@ -1,8 +1,18 @@
 (function () {
   const root = document.documentElement;
+  const savedTheme = localStorage.getItem("portfolio_editorial_theme");
+  root.setAttribute("data-theme", savedTheme || "light");
+
   const savedBotanical = localStorage.getItem("portfolio_botanical_fx");
   const botanicalEnabledInit = savedBotanical !== "off";
   root.setAttribute("data-botanical", botanicalEnabledInit ? "on" : "off");
+
+  function updateThemeButton(btn) {
+    if (!btn) return;
+    const isDark = root.getAttribute("data-theme") === "dark";
+    btn.innerHTML = isDark ? "☀ Giao diện sáng" : "☾ Giao diện tối";
+    btn.setAttribute("aria-label", isDark ? "Chuyển giao diện sáng" : "Chuyển giao diện tối");
+  }
 
   function updateBotanicalButton(btn) {
     if (!btn) return;
@@ -68,6 +78,17 @@
   }
 
   document.addEventListener("DOMContentLoaded", () => {
+    const themeBtn = document.getElementById("themeToggle");
+    updateThemeButton(themeBtn);
+    if (themeBtn) {
+      themeBtn.addEventListener("click", () => {
+        const next = root.getAttribute("data-theme") === "dark" ? "light" : "dark";
+        root.setAttribute("data-theme", next);
+        localStorage.setItem("portfolio_editorial_theme", next);
+        updateThemeButton(themeBtn);
+      });
+    }
+
     const botBtn = document.getElementById("botanicalToggle");
     updateBotanicalButton(botBtn);
     if (botBtn) {
