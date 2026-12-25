@@ -153,33 +153,30 @@
     return html;
   }
 
-  /* 1. PDF — Mozilla PDF.js (Apache-2.0) + Trình duyệt gốc */
+  /* 1. PDF — Mozilla PDF.js với thanh điều khiển hoàn chỉnh */
   async function renderPdf(container, source) {
     container.innerHTML = `
       <div class="doc-reader">
         <div class="reader-toolbar">
           <div class="reader-group">
-            <span class="reader-badge">PDF.js • Mã nguồn mở</span>
-            <button type="button" class="btn-xs" data-act="prev" title="Trang trước">◀ Trước</button>
+            <button type="button" class="btn-xs" data-act="prev" title="Trang trước (←)">← Trước</button>
             <span class="reader-page-box">
-              Trang <input type="number" class="reader-page-input" data-act="page-input" min="1" value="1"> / <span data-role="page-count">…</span>
+              Trang <input type="number" class="reader-page-input" data-act="page-input" min="1" value="1" aria-label="Số trang">
+              / <span data-role="page-count">…</span>
             </span>
-            <button type="button" class="btn-xs" data-act="next" title="Trang sau">Sau ▶</button>
+            <button type="button" class="btn-xs" data-act="next" title="Trang sau (→)">Sau →</button>
           </div>
           <div class="reader-group">
-            <button type="button" class="btn-xs" data-act="zoom-out" title="Thu nhỏ">−</button>
+            <button type="button" class="btn-xs" data-act="zoom-out" title="Thu nhỏ (−)">−</button>
             <span class="reader-zoom-label" data-role="zoom-label">100%</span>
-            <button type="button" class="btn-xs" data-act="zoom-in" title="Phóng to">+</button>
-            <button type="button" class="btn-xs" data-act="fit" title="Vừa khung">Vừa khung</button>
-            <button type="button" class="btn-xs" data-act="mode-toggle" title="Đổi chế độ xem">Cuộn tất cả</button>
-            <select class="reader-select" data-act="engine-select" aria-label="Chọn chế độ đọc PDF">
-              <option value="pdfjs">PDF.js (Mozilla)</option>
-              <option value="native">Khung PDF trình duyệt</option>
-            </select>
+            <button type="button" class="btn-xs" data-act="zoom-in" title="Phóng to (+)">+</button>
+            <button type="button" class="btn-xs" data-act="fit">Vừa khung</button>
+            <button type="button" class="btn-xs" data-act="mode-toggle">Cuộn tất cả</button>
+            ${source.url ? `<a class="btn-xs" href="${escapeHtml(source.url)}" download>Tải PDF</a>` : ""}
           </div>
         </div>
-        <div class="reader-stage pdf-stage" data-role="stage">
-          <div class="reader-loading">Đang khởi tạo trình đọc mã nguồn mở PDF.js...</div>
+        <div class="reader-stage pdf-stage" data-role="stage" tabindex="0">
+          <div class="reader-loading">Đang tải tài liệu PDF...</div>
         </div>
       </div>
     `;
@@ -189,91 +186,74 @@
     const pageCountEl = container.querySelector('[data-role="page-count"]');
     const zoomLabel = container.querySelector('[data-role="zoom-label"]');
     const modeBtn = container.querySelector('[data-act="mode-toggle"]');
-    const engineSelect = container.querySelector('[data-act="engine-select"]');
-
     let pdfDoc = null;
     let currentPage = 1;
-    let scale = 1.2;
+    let scale = 1;
+    let fitScale = 1;
     let viewAll = false;
     let renderToken = 0;
 
-    function showNativeFallback(notice) {
+    function showNativeFallback() {
       const absUrl = source.url ? toAbsoluteUrl(source.url) : "";
       if (!absUrl) {
-        stage.innerHTML = `<div class="reader-notice">Không có đường dẫn để mở bằng trình duyệt gốc.</div>`;
+        stage.innerHTML = `<div class="reader-notice">Không thể mở tệp PDF này.</div>`;
         return;
       }
-      stage.innerHTML = `
-        ${notice ? `<div class="reader-notice">${notice}</div>` : ""}
-        <iframe class="reader-iframe" src="${absUrl}" title="${escapeHtml(source.title)}"></iframe>
-      `;
+      stage.innerHTML = `<iframe class="reader-iframe" src="${absUrl}" title="${escapeHtml(source.title)}"></iframe>`;
     }
 
-    async function renderSinglePage(num, token) {
-      if (!pdfDoc || token !== renderToken) return;
-      const page = await pdfDoc.getPage(num);
-      if (token !== renderToken) return;
-
-      const dpr = Math.min(window.devicePixelRatio || 1, 2);
+    async function createCanvas(page, token) {
       const viewport = page.getViewport({ scale });
+      const dpr = Math.min(window.devicePixelRatio || 1, 2);
       const canvas = document.createElement("canvas");
       canvas.className = "pdf-page-canvas";
       canvas.width = Math.floor(viewport.width * dpr);
       canvas.height = Math.floor(viewport.height * dpr);
-      canvas.style.width = Math.floor(viewport.width) + "px";
-      canvas.style.height = Math.floor(viewport.height) + "px";
-
+      canvas.style.width = `${Math.floor(viewport.width)}px`;
+      canvas.style.height = `${Math.floor(viewport.height)}px`;
       const ctx = canvas.getContext("2d");
       ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
-
-      stage.innerHTML = "";
-      stage.appendChild(canvas);
-
       await page.render({ canvasContext: ctx, viewport }).promise;
-      pageInput.value = num;
-      zoomLabel.textContent = Math.round((scale / 1.2) * 100) + "%";
+      if (token !== renderToken) return null;
+      return canvas;
+    }
+
+    async function renderSinglePage(num, token) {
+      if (!pdfDoc) return;
+      const page = await pdfDoc.getPage(num);
+      if (token !== renderToken) return;
+      stage.innerHTML = "";
+      const canvas = await createCanvas(page, token);
+      if (canvas) stage.appendChild(canvas);
+      pageInput.value = String(num);
+      zoomLabel.textContent = `${Math.round((scale / fitScale) * 100)}%`;
     }
 
     async function renderAllPages(token) {
-      if (!pdfDoc || token !== renderToken) return;
+      if (!pdfDoc) return;
       stage.innerHTML = `<div class="pdf-pages-stack"></div>`;
       const stack = stage.querySelector(".pdf-pages-stack");
-      const dpr = Math.min(window.devicePixelRatio || 1, 2);
-      zoomLabel.textContent = Math.round((scale / 1.2) * 100) + "%";
-
-      for (let p = 1; p <= pdfDoc.numPages; p++) {
+      zoomLabel.textContent = `${Math.round((scale / fitScale) * 100)}%`;
+      for (let num = 1; num <= pdfDoc.numPages; num++) {
         if (token !== renderToken) return;
-        const page = await pdfDoc.getPage(p);
+        const page = await pdfDoc.getPage(num);
         if (token !== renderToken) return;
-
-        const viewport = page.getViewport({ scale });
         const wrap = document.createElement("div");
         wrap.className = "pdf-page-wrap";
-        wrap.innerHTML = `<div class="pdf-page-badge">Trang ${p} / ${pdfDoc.numPages}</div>`;
-
-        const canvas = document.createElement("canvas");
-        canvas.className = "pdf-page-canvas";
-        canvas.width = Math.floor(viewport.width * dpr);
-        canvas.height = Math.floor(viewport.height * dpr);
-        canvas.style.width = Math.floor(viewport.width) + "px";
-        canvas.style.height = Math.floor(viewport.height) + "px";
-
-        const ctx = canvas.getContext("2d");
-        ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
-
+        const badge = document.createElement("div");
+        badge.className = "pdf-page-badge";
+        badge.textContent = `Trang ${num} / ${pdfDoc.numPages}`;
+        wrap.appendChild(badge);
+        const canvas = await createCanvas(page, token);
+        if (!canvas) return;
         wrap.appendChild(canvas);
         stack.appendChild(wrap);
-        await page.render({ canvasContext: ctx, viewport }).promise;
       }
     }
 
     async function redraw() {
       renderToken++;
       const token = renderToken;
-      if (engineSelect.value === "native") {
-        showNativeFallback("");
-        return;
-      }
       if (!pdfDoc) return;
       if (viewAll) await renderAllPages(token);
       else await renderSinglePage(currentPage, token);
@@ -282,84 +262,71 @@
     async function fitToWidth() {
       if (!pdfDoc) return;
       const page = await pdfDoc.getPage(currentPage);
-      const baseViewport = page.getViewport({ scale: 1 });
-      const available = Math.max(300, stage.clientWidth - 40);
-      scale = Math.max(0.5, Math.min(2.6, available / baseViewport.width));
+      const base = page.getViewport({ scale: 1 });
+      const available = Math.max(280, stage.clientWidth - 34);
+      fitScale = Math.max(0.5, Math.min(2.6, available / base.width));
+      scale = fitScale;
       await redraw();
     }
 
-    container.querySelector('[data-act="prev"]').addEventListener("click", () => {
-      if (!pdfDoc || currentPage <= 1) return;
-      viewAll = false;
-      modeBtn.textContent = "Cuộn tất cả";
-      currentPage--;
-      redraw();
-    });
-
-    container.querySelector('[data-act="next"]').addEventListener("click", () => {
-      if (!pdfDoc || currentPage >= pdfDoc.numPages) return;
-      viewAll = false;
-      modeBtn.textContent = "Cuộn tất cả";
-      currentPage++;
-      redraw();
-    });
-
-    pageInput.addEventListener("change", () => {
+    function goToPage(num) {
       if (!pdfDoc) return;
-      currentPage = Math.max(1, Math.min(pdfDoc.numPages, parseInt(pageInput.value, 10) || 1));
+      currentPage = Math.max(1, Math.min(pdfDoc.numPages, num));
       viewAll = false;
       modeBtn.textContent = "Cuộn tất cả";
       redraw();
-    });
+      stage.scrollTop = 0;
+    }
 
+    container.querySelector('[data-act="prev"]').addEventListener("click", () => goToPage(currentPage - 1));
+    container.querySelector('[data-act="next"]').addEventListener("click", () => goToPage(currentPage + 1));
+    pageInput.addEventListener("change", () => goToPage(parseInt(pageInput.value, 10) || 1));
     container.querySelector('[data-act="zoom-in"]').addEventListener("click", () => {
-      scale = Math.min(3.0, +(scale + 0.2).toFixed(2));
+      scale = Math.min(4, +(scale + 0.2).toFixed(2));
       redraw();
     });
-
     container.querySelector('[data-act="zoom-out"]').addEventListener("click", () => {
       scale = Math.max(0.5, +(scale - 0.2).toFixed(2));
       redraw();
     });
-
     container.querySelector('[data-act="fit"]').addEventListener("click", fitToWidth);
-
     modeBtn.addEventListener("click", () => {
       viewAll = !viewAll;
       modeBtn.textContent = viewAll ? "Xem từng trang" : "Cuộn tất cả";
       redraw();
+      stage.scrollTop = 0;
     });
 
-    engineSelect.addEventListener("change", redraw);
+    stage.addEventListener("keydown", (event) => {
+      if (event.key === "ArrowLeft") goToPage(currentPage - 1);
+      if (event.key === "ArrowRight") goToPage(currentPage + 1);
+      if (event.key === "+" || event.key === "=") {
+        scale = Math.min(4, +(scale + 0.2).toFixed(2));
+        redraw();
+      }
+      if (event.key === "-") {
+        scale = Math.max(0.5, +(scale - 0.2).toFixed(2));
+        redraw();
+      }
+    });
 
     try {
       await loadScript(LIBS.pdfjs);
-      if (!window.pdfjsLib) throw new Error("pdfjsLib không sẵn sàng");
+      if (!window.pdfjsLib) throw new Error("Không thể nạp PDF.js");
       window.pdfjsLib.GlobalWorkerOptions.workerSrc = LIBS.pdfWorker;
-
       let loadingTask;
       if (source.fileObj || source.arrayBuffer) {
-        const buf = await fetchArrayBuffer(source);
-        loadingTask = window.pdfjsLib.getDocument({ data: new Uint8Array(buf) });
-      } else if (window.location.protocol === "file:") {
-        engineSelect.value = "native";
-        showNativeFallback(
-          "Đang mở trực tiếp từ ổ cứng (<code>file://</code>) nên trình duyệt chuyển sang khung đọc PDF gốc. Khi xuất bản lên <strong>GitHub Pages</strong> hoặc dùng nút <em>Mở đọc thử tệp từ máy tính</em>, PDF.js sẽ chạy đầy đủ."
-        );
-        return;
+        loadingTask = window.pdfjsLib.getDocument({ data: new Uint8Array(await fetchArrayBuffer(source)) });
       } else {
         loadingTask = window.pdfjsLib.getDocument({ url: source.url });
       }
-
       pdfDoc = await loadingTask.promise;
       pageCountEl.textContent = String(pdfDoc.numPages);
       pageInput.max = String(pdfDoc.numPages);
       await fitToWidth();
     } catch (err) {
-      engineSelect.value = "native";
-      showNativeFallback(
-        `Không thể nạp PDF.js (${escapeHtml(err.message)}). Đã chuyển sang khung đọc PDF mặc định của trình duyệt.`
-      );
+      stage.innerHTML = `<div class="reader-notice">Không thể khởi tạo trình đọc PDF (${escapeHtml(err.message)}). Đang mở bằng trình duyệt.</div>`;
+      showNativeFallback();
     }
   }
 
@@ -426,7 +393,7 @@
       stage.innerHTML = `
         <div class="reader-notice">
           Không thể phân tích trực tiếp tệp <code>.docx</code> (${escapeHtml(err.message)}).
-          Nếu đang mở cục bộ bằng <code>file://</code>, hãy bấm <strong>Mở đọc thử tệp từ máy tính</strong> hoặc tải lên GitHub Pages.
+          Nếu đang mở cục bộ bằng <code>file://</code>, hãy tải trang lên GitHub Pages hoặc mở trực tiếp bằng một máy chủ web.
         </div>
       `;
     }

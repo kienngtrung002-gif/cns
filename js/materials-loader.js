@@ -236,18 +236,6 @@
     });
   }
 
-  function initLocalReaderTool() {
-    const fileInput = document.getElementById("localDocInput");
-    if (!fileInput) return;
-    fileInput.addEventListener("change", (e) => {
-      const file = e.target.files && e.target.files[0];
-      if (file && window.DocViewer) {
-        window.DocViewer.openLocalFile(file);
-        fileInput.value = "";
-      }
-    });
-  }
-
   async function initMaterialsLibrary() {
     const container = document.getElementById("materialsLibraryContainer");
     if (!container) return;
@@ -378,7 +366,6 @@
   }
 
   document.addEventListener("DOMContentLoaded", () => {
-    initLocalReaderTool();
     initMaterialsLibrary();
     initTaskEmbeddedFolders();
   });

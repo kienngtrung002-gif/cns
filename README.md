@@ -6,7 +6,6 @@ Bộ mã nguồn website Portfolio theo phong cách **Editorial Học thuật** 
 
 - **Thẩm mỹ ấn phẩm học thuật:** Dải tiêu đề số xuất bản (*Academic Edition*), đánh số chuyên đề La Mã (`I`–`VI`), chữ cái mở đầu *Drop Cap*, bảng số liệu chuẩn *Booktabs* và chế độ chuyển **Bản in sáng / Phòng đọc tối**.
 - **Tự động nạp tài liệu:** Chỉ cần tải tệp vào thư mục `tai-lieu-hoc-tap/` (từ `00` đến `06` và `99`), cả trang `materials.html` và 6 chuyên đề trong `projects.html` sẽ tự cập nhật qua `data/materials.json` (GitHub Actions) + GitHub API.
-- **Xuất hồ sơ PDF chuẩn A4:** Trang `print-all.html` tự động gộp toàn bộ 4 phần (Giới thiệu, 6 Chuyên đề, Danh mục tư liệu, Tổng kết) để bấm 1 nút lưu thành tệp PDF nộp kèm URL.
 
 ## 4 bước triển khai lên GitHub Pages
 

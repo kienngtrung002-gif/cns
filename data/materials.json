@@ -1,5 +1,5 @@
 {
-  "generated_at": "2026-12-25T13:48:36Z",
+  "generated_at": "2026-12-25T15:56:19Z",
   "root": "tai-lieu-hoc-tap",
   "folders": [
     {
@@ -10,48 +10,79 @@
           "name": "Huong-dan-them-tai-lieu.txt",
           "path": "tai-lieu-hoc-tap/00_Tong-quan-mon-hoc/Huong-dan-them-tai-lieu.txt",
           "size": 600
-        },
-        {
-          "name": "Huong-dan-trinh-doc-tai-lieu.md",
-          "path": "tai-lieu-hoc-tap/00_Tong-quan-mon-hoc/Huong-dan-trinh-doc-tai-lieu.md",
-          "size": 2225
         }
       ]
     },
     {
       "folder": "01_Quan-ly-tep-va-thu-muc",
       "title": "I. Nhiệm vụ 1: Quản lý tệp và thư mục",
-      "files": []
+      "files": [
+        {
+          "name": "tmpusg6yg_baitap1-tuan1.docx",
+          "path": "tai-lieu-hoc-tap/01_Quan-ly-tep-va-thu-muc/tmpusg6yg_baitap1-tuan1.docx",
+          "size": 799567
+        }
+      ]
     },
     {
       "folder": "02_Tim-kiem-thong-tin",
       "title": "II. Nhiệm vụ 2: Tìm kiếm & đánh giá thông tin",
-      "files": []
+      "files": [
+        {
+          "name": "tmpnagn2n_baitap2_bai2_nguyentrungkien_25061246.pdf",
+          "path": "tai-lieu-hoc-tap/02_Tim-kiem-thong-tin/tmpnagn2n_baitap2_bai2_nguyentrungkien_25061246.pdf",
+          "size": 266997
+        }
+      ]
     },
     {
       "folder": "03_Viet-Prompt-hieu-qua",
       "title": "III. Nhiệm vụ 3: Viết Prompt hiệu quả",
-      "files": []
+      "files": [
+        {
+          "name": "NguyenTrungKienBaitap2_Bai3(1).docx",
+          "path": "tai-lieu-hoc-tap/03_Viet-Prompt-hieu-qua/NguyenTrungKienBaitap2_Bai3(1).docx",
+          "size": 220076
+        }
+      ]
     },
     {
       "folder": "04_Hop-tac-truc-tuyen",
       "title": "IV. Nhiệm vụ 4: Hợp tác trực tuyến",
-      "files": []
+      "files": [
+        {
+          "name": "tmprm6efw_baitapchuong4_nguyentrungkien_25061246.pdf",
+          "path": "tai-lieu-hoc-tap/04_Hop-tac-truc-tuyen/tmprm6efw_baitapchuong4_nguyentrungkien_25061246.pdf",
+          "size": 707967
+        }
+      ]
     },
     {
       "folder": "05_Sang-tao-noi-dung-AI",
       "title": "V. Nhiệm vụ 5: Sáng tạo nội dung với AI",
-      "files": []
+      "files": [
+        {
+          "name": "tmpja3qej_baitaptinhdiemcuoikichuong5_25061246.pdf",
+          "path": "tai-lieu-hoc-tap/05_Sang-tao-noi-dung-AI/tmpja3qej_baitaptinhdiemcuoikichuong5_25061246.pdf",
+          "size": 1126251
+        },
+        {
+          "name": "tmpvprwy6_sanpham.png",
+          "path": "tai-lieu-hoc-tap/05_Sang-tao-noi-dung-AI/tmpvprwy6_sanpham.png",
+          "size": 1911098
+        }
+      ]
     },
     {
       "folder": "06_AI-co-trach-nhiem",
       "title": "VI. Nhiệm vụ 6: AI có trách nhiệm",
-      "files": []
-    },
-    {
-      "folder": "99_Ho-so-nop-bai-PDF",
-      "title": "Phụ lục: Hồ sơ xuất PDF lưu trữ",
-      "files": []
+      "files": [
+        {
+          "name": "tmpxloujw_25061246_baitaptinhdiemcuoiky_bai6(1).pdf",
+          "path": "tai-lieu-hoc-tap/06_AI-co-trach-nhiem/tmpxloujw_25061246_baitaptinhdiemcuoiky_bai6(1).pdf",
+          "size": 526956
+        }
+      ]
     }
   ]
 }

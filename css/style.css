@@ -961,6 +961,116 @@ tr:last-child td {
   padding: 0.4rem 0;
 }
 
+/* Document readers */
+.doc-reader {
+  width: 100%;
+  min-width: 0;
+}
+
+.reader-toolbar {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 0.65rem;
+  margin-bottom: 0.75rem;
+  padding: 0.65rem;
+  background: var(--surface-alt);
+  border: 1px solid var(--border);
+}
+
+.reader-group {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 0.45rem;
+}
+
+.reader-badge,
+.reader-zoom-label,
+.reader-page-box {
+  font-size: 0.78rem;
+  color: var(--text-muted);
+}
+
+.reader-badge {
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+  margin-right: 0.25rem;
+}
+
+.reader-page-input {
+  width: 52px;
+  padding: 0.25rem;
+  border: 1px solid var(--border);
+  background: var(--surface);
+  color: var(--text);
+  text-align: center;
+}
+
+.reader-select,
+.reader-search {
+  padding: 0.34rem 0.55rem;
+  border: 1px solid var(--border);
+  background: var(--surface);
+  color: var(--text);
+  font-family: inherit;
+  font-size: 0.78rem;
+}
+
+.reader-stage {
+  min-height: 320px;
+  max-height: 68vh;
+  overflow: auto;
+  border: 1px solid var(--border);
+  background: #d8d4cc;
+}
+
+.pdf-stage {
+  display: block;
+  text-align: center;
+  padding: 1rem;
+}
+
+.pdf-pages-stack {
+  display: grid;
+  justify-items: center;
+  gap: 1rem;
+}
+
+.pdf-page-wrap {
+  position: relative;
+  display: inline-flex;
+  box-shadow: 0 4px 18px rgba(28, 25, 23, 0.22);
+  background: #fff;
+}
+
+.pdf-page-badge {
+  position: absolute;
+  left: 0.5rem;
+  top: 0.5rem;
+  z-index: 2;
+  padding: 0.15rem 0.4rem;
+  background: rgba(28, 25, 23, 0.82);
+  color: #fff;
+  font-size: 0.68rem;
+}
+
+.pdf-page-canvas {
+  display: block;
+  max-width: none;
+}
+
+.reader-loading,
+.reader-notice {
+  margin: 1rem;
+  padding: 1rem;
+  border: 1px solid var(--border);
+  background: var(--surface);
+  color: var(--text-muted);
+  text-align: left;
+}
+
 /* Principles Grid */
 .principles-grid {
   display: grid;

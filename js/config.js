@@ -26,6 +26,7 @@ window.PORTFOLIO_CONFIG = {
     "04_Hop-tac-truc-tuyen": "IV. Nhiệm vụ 4: Hợp tác trực tuyến",
     "05_Sang-tao-noi-dung-AI": "V. Nhiệm vụ 5: Sáng tạo nội dung với AI",
     "06_AI-co-trach-nhiem": "VI. Nhiệm vụ 6: AI có trách nhiệm",
+    "99_Ho-so-nop-bai-PDF": "Phụ lục: Hồ sơ nộp bài",
     "99_Tai-lieu-bo-sung": "Phụ lục: Tài liệu bổ sung & Lưu trữ"
   }
 };
