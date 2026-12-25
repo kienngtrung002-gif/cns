@@ -1235,38 +1235,6 @@ tr:last-child td {
   }
 }
 
-/* Print / Export PDF Styles (Academic Monograph A4) */
-@media print {
-  @page {
-    size: A4;
-    margin: 15mm;
-  }
-
-  body {
-    background: #ffffff !important;
-    color: #1c1917 !important;
-    font-size: 10.5pt;
-  }
-
-  .issue-strip, .navbar, .jump-nav, .back-to-top, .progress-bar, .no-print, .modal-backdrop {
-    display: none !important;
-  }
-
-  .card, .task-card, .folder-group, .profile-card {
-    box-shadow: none !important;
-    break-inside: avoid;
-    page-break-inside: avoid;
-    border-color: #d6cfc2 !important;
-  }
-
-  .task-card {
-    break-inside: auto;
-  }
-
-  a {
-    color: #1b4332 !important;
-  }
-}
 
 /* ==========================================================================
    HOA LÁ CÀNH THỰC VẬT HỌC (BOTANICAL EDITORIAL ORNAMENTS) & PPTX VIEWER

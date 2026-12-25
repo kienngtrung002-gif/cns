@@ -10,7 +10,7 @@
   function updateThemeButton(btn) {
     if (!btn) return;
     const isDark = root.getAttribute("data-theme") === "dark";
-    btn.innerHTML = isDark ? "☀ Bản in sáng" : "☾ Phòng đọc tối";
+    btn.innerHTML = isDark ? "☀ Giao diện sáng" : "☾ Giao diện tối";
     btn.setAttribute("aria-label", isDark ? "Chuyển giao diện sáng" : "Chuyển giao diện tối");
   }
 
